@@ -67,6 +67,8 @@ import {
   pushPermission,
   pushBlockedReason,
   pushDebugInfo,
+  pushHealth,
+  noteReminderShown,
   pushSupported,
   reminderSettings,
   sendTestNotification,
@@ -88,7 +90,7 @@ import {
 } from './aquarium.js';
 import { openReleaseSheet, releasePending } from './release.js';
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const WEATHER_TTL = 15 * 60 * 1000;
 const TABS = [
   { id: 'today', label: 'Bugün', icon: 'today' },
@@ -96,7 +98,7 @@ const TABS = [
   { id: 'notes', label: 'Notlar', icon: 'notes' },
   { id: 'us', label: 'Biz', icon: 'heart' },
 ];
-const THEME_META = { light: '#f5f1e9', dark: '#0b0b11' };
+const THEME_META = { light: '#eef4fa', dark: '#080d16' };
 
 let state = loadState();
 let activeTab = tabFromHash();
@@ -163,11 +165,17 @@ const bootAction = takeBootAction();
 initNotes()
   .catch(() => {})
   .finally(() => {
-    if (bootAction !== 'note') return;
+    if (!bootAction.action && !bootAction.lessonId) return;
     setTimeout(() => {
-      showTab('notes');
-      openNoteEditor(null, 'text');
-    }, 600);
+      if (bootAction.action === 'note') {
+        showTab('notes');
+        openNoteEditor(null, 'text');
+      } else if (bootAction.action === 'mine') {
+        showTab('schedule');
+        setScheduleOwner('mine');
+      }
+      if (bootAction.lessonId) focusLesson(bootAction.lessonId);
+    }, 650);
   });
 startReminderRuntime({ getState: () => state, onDue: showReminderBanner });
 if (cloudEnabled()) {
@@ -187,13 +195,15 @@ function takeBootAction() {
   try {
     url = new URL(location.href);
   } catch {
-    return '';
+    return { action: '', lessonId: '' };
   }
   const action = url.searchParams.get('go') || '';
-  if (!action) return '';
+  const lessonId = url.searchParams.get('lesson') || '';
+  if (!action && !lessonId) return { action: '', lessonId: '' };
   url.searchParams.delete('go');
+  url.searchParams.delete('lesson');
   history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-  return action;
+  return { action, lessonId };
 }
 
 function tabFromHash() {
@@ -215,6 +225,7 @@ function resolvedTheme() {
 function applyTheme() {
   const theme = resolvedTheme();
   document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.season = 'winter';
   document.documentElement.dataset.reduceMotion = state.settings.reduceMotion ? 'true' : 'false';
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', THEME_META[theme]);
@@ -232,6 +243,20 @@ function persist() {
 
 function persistSoon() {
   saveStateSoon(state);
+}
+
+function scheduleOwner() {
+  return state.ui.scheduleOwner === 'mine' ? 'mine' : 'sema';
+}
+
+function ownerLessons(owner = scheduleOwner()) {
+  return owner === 'mine' ? state.myLessons || [] : state.lessons || [];
+}
+
+function setScheduleOwner(owner) {
+  state.ui.scheduleOwner = owner === 'mine' ? 'mine' : 'sema';
+  persistSoon();
+  if (activeTab === 'schedule') renderSchedule();
 }
 
 function courseColor(title = '') {
@@ -440,15 +465,28 @@ function showTab(tabId, { updateHash = true } = {}) {
   $$('.view').forEach((view) => {
     const visible = view.dataset.view === tabId;
     view.hidden = !visible;
-    if (!visible) return;
-    if (changed) {
-      view.dataset.slide = slide;
-      view.style.animation = 'none';
-      void view.offsetWidth;
-      view.style.animation = '';
-    } else {
-      delete view.dataset.slide;
+    if (!visible) {
+      view.classList.remove('is-entering');
+      return;
     }
+    if (!changed) {
+      delete view.dataset.slide;
+      return;
+    }
+    view.dataset.slide = slide;
+    view.classList.remove('is-entering');
+    void view.offsetWidth;
+    view.classList.add('is-entering');
+    const from = slide === 'next' ? 46 : -46;
+    view.animate?.(
+      [
+        { opacity: 0, transform: `translate3d(${from}px, 0, 0) scale(0.984)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+      ],
+      { duration: 430, easing: 'cubic-bezier(0.22, 0.9, 0.28, 1)' },
+    );
+    clearTimeout(view._enterTimer);
+    view._enterTimer = setTimeout(() => view.classList.remove('is-entering'), 520);
   });
 
   renderTabbar();
@@ -500,6 +538,109 @@ function playWeatherOrbFx(element) {
   orb.classList.add('is-wx');
   clearTimeout(orb._wxTimer);
   orb._wxTimer = setTimeout(() => orb.classList.remove('is-wx'), 1150);
+}
+
+function upcomingReminder(now = new Date()) {
+  const settings = reminderSettings(state);
+  if (!settings.enabled) return null;
+  const today = dayNumber(now);
+  const minutes = nowMinutes(now);
+  const list = [
+    ...(settings.sema ? state.lessons : []),
+    ...(settings.mine ? state.myLessons : []),
+  ];
+  const lesson = sortedLessons(list, today).find((item) => {
+    const remaining = minutesFromTime(item.start) - minutes;
+    return remaining > 0 && remaining <= 90;
+  });
+  if (!lesson) return null;
+  return {
+    lesson,
+    remaining: minutesFromTime(lesson.start) - minutes,
+    owner: state.myLessons.some((item) => item.id === lesson.id) ? 'mine' : 'sema',
+  };
+}
+
+function renderReminderStrip(now = new Date()) {
+  const upcoming = upcomingReminder(now);
+  if (!upcoming) return '';
+  const { lesson, remaining, owner } = upcoming;
+  return `
+    <button class="next-reminder" data-reminder-strip data-action="focus-lesson" data-id="${escapeHtml(lesson.id)}" aria-label="${escapeHtml(lesson.title)} dersine git">
+      <span class="next-reminder__ring" aria-hidden="true"><span></span></span>
+      <span class="next-reminder__copy">
+        <span class="next-reminder__eyebrow">${owner === 'mine' ? 'Benim dersim' : 'Sırada'} · ${escapeHtml(lesson.start)}</span>
+        <strong>${escapeHtml(lesson.title)}</strong>
+        <small>${lesson.place ? `${escapeHtml(lesson.place)} · ` : ''}${remaining} dk sonra hatırlatma</small>
+      </span>
+      <span class="next-reminder__time" data-countdown>${remaining}<small>dk</small></span>
+    </button>`;
+}
+
+function updateReminderStrip(now = new Date()) {
+  const element = $('[data-reminder-strip]');
+  const upcoming = upcomingReminder(now);
+  if (!upcoming) {
+    element?.remove();
+    return;
+  }
+  if (!element) {
+    renderToday();
+    return;
+  }
+  const countdown = $('[data-countdown]', element);
+  if (countdown) countdown.innerHTML = `${upcoming.remaining}<small>dk</small>`;
+}
+
+function focusLesson(id) {
+  if (!id) return;
+  const mine = (state.myLessons || []).find((lesson) => lesson.id === id);
+  const lesson = mine || (state.lessons || []).find((item) => item.id === id);
+  if (!lesson) {
+    showToast('Bu ders artık programda yok.', { type: 'error' });
+    return;
+  }
+  const owner = mine ? 'mine' : 'sema';
+  const today = dayNumber();
+  const showOnSchedule = owner === 'mine' || Number(lesson.day) !== today;
+
+  if (showOnSchedule) {
+    ui.scheduleDay = Number(lesson.day) || today;
+    state.ui.scheduleDay = ui.scheduleDay;
+    state.ui.scheduleOwner = owner;
+    showTab('schedule');
+    renderSchedule();
+    setTimeout(() => flashLesson(id), 420);
+    return;
+  }
+
+  showTab('today', { updateHash: false });
+  setTimeout(() => flashLesson(id), 420);
+}
+
+function flashLesson(id) {
+  const target = $$('[data-action="edit-lesson"]').find((element) => element.dataset.id === id);
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  target.classList.remove('is-flash');
+  void target.offsetWidth;
+  target.classList.add('is-flash');
+  setTimeout(() => target.classList.remove('is-flash'), 2600);
+}
+
+function openQuickActionsSheet() {
+  openSheet({
+    title: 'Hızlı git',
+    subtitle: 'Alt çubuğa veya başlığa basılı tutunca açılır.',
+    kind: 'quick',
+    content: `
+      <div class="quick-actions">
+        <button class="quick-action" data-action="quick-today">${icon('today')}<span><strong>Bugün</strong><small>Günün özeti ve yaklaşan ders</small></span>${icon('chevronRight')}</button>
+        <button class="quick-action" data-action="quick-schedule">${icon('calendar')}<span><strong>Dersler</strong><small>${escapeHtml(state.profile.name)}'in haftalık programı</small></span>${icon('chevronRight')}</button>
+        <button class="quick-action" data-action="quick-mine">${icon('calendar')}<span><strong>Benim programım</strong><small>Kendi derslerin ve saatlerin</small></span>${icon('chevronRight')}</button>
+        <button class="quick-action" data-action="quick-note">${icon('plus')}<span><strong>Yeni not</strong><small>Deftere hızlıca bir şey yaz</small></span>${icon('chevronRight')}</button>
+      </div>`,
+  });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -589,6 +730,8 @@ function renderToday() {
           </div>
         </div>
       </section>
+
+      ${renderReminderStrip(now)}
 
       <section class="section" aria-labelledby="today-classes-title">
         <div class="section-head">
@@ -926,19 +1069,22 @@ function renderSchedule() {
   const selected = Number(ui.scheduleDay) || today;
   const week = weekDates(new Date());
   const selectedWeekDay = week.find((day) => day.id === selected) || week[0];
-  const lessons = sortedLessons(state.lessons, selected);
+  const owner = scheduleOwner();
+  const list = ownerLessons(owner);
+  const lessons = sortedLessons(list, selected);
   const totalMinutes = lessons.reduce(
     (total, lesson) => total + Math.max(0, minutesFromTime(lesson.end) - minutesFromTime(lesson.start)),
     0,
   );
-  const weekLessonCount = state.lessons.length;
+  const weekLessonCount = list.length;
   const day = DAYS[selected - 1];
+  const isMine = owner === 'mine';
 
   view.innerHTML = `
-    <div class="schedule-page">
+    <div class="schedule-page ${isMine ? 'is-mine' : ''}">
       <header class="page-head">
         <div>
-          <p class="eyebrow">Haftalık program</p>
+          <p class="eyebrow">${isMine ? 'Kişisel program' : 'Haftalık program'}</p>
           <h1>Dersler</h1>
           <p class="page-head__sub">${weekLessonCount} ders · ${lessons.length ? `${lessons.length} tanesi ${day.name.toLocaleLowerCase('tr-TR')}` : `${day.name} boş`}</p>
         </div>
@@ -948,10 +1094,25 @@ function renderSchedule() {
         </div>
       </header>
 
+      <div class="schedule-owner" role="tablist" aria-label="Hangi ders programı">
+        <button class="schedule-owner__item ${owner === 'sema' ? 'is-active' : ''}" role="tab" aria-selected="${owner === 'sema'}"
+          data-action="schedule-owner" data-owner="sema">
+          <span class="schedule-owner__avatar">${escapeHtml(initials(state.profile.name))}</span>
+          <span class="schedule-owner__copy"><strong>${escapeHtml(state.profile.name)}</strong><small>${state.lessons.length} ders</small></span>
+        </button>
+        <button class="schedule-owner__item ${isMine ? 'is-active' : ''}" role="tab" aria-selected="${isMine}"
+          data-action="schedule-owner" data-owner="mine">
+          <span class="schedule-owner__avatar schedule-owner__avatar--mine">${icon('calendar')}</span>
+          <span class="schedule-owner__copy"><strong>Benim</strong><small>${state.myLessons.length} ders</small></span>
+        </button>
+      </div>
+
+      ${isMine ? `<p class="owner-note">${icon('info')} Bu senin programın; yalnızca bu cihazda düzenlenir. ${reminderSettings(state).mine ? 'Hatırlatıcıları açık.' : 'Hatırlatıcıları kapalı.'}</p>` : ''}
+
       <div class="week-strip" role="tablist" aria-label="Haftanın günleri">
         ${week
           .map((dayItem) => {
-            const count = sortedLessons(state.lessons, dayItem.id).length;
+            const count = sortedLessons(list, dayItem.id).length;
             return `
               <button class="day-chip ${dayItem.id === selected ? 'is-selected' : ''} ${dayItem.id === today ? 'is-today' : ''} ${count ? 'has-lesson' : ''}"
                 role="tab" aria-selected="${dayItem.id === selected}" aria-label="${dayItem.name}, ${formatDayMonth(dayItem.date)}, ${count} ders"
@@ -980,12 +1141,12 @@ function renderSchedule() {
           : `<div class="empty-state">
               <div class="empty-state__icon">${icon('calendar')}</div>
               <h3>Bu gün boş</h3>
-              <p>${day.name} için henüz ders eklenmemiş. Saatini ve yerini ekleyerek programını tamamla.</p>
+              <p>${day.name} için ${isMine ? 'kendi programında' : 'henüz'} ders yok. Saatini ve yerini ekleyerek tamamla.</p>
               <button class="primary" data-action="add-lesson">${icon('plus')} Ders ekle</button>
             </div>`
       }
 
-      <button class="add-lesson-inline" data-action="add-lesson">${icon('plus')} Yeni ders ekle</button>
+      <button class="add-lesson-inline" data-action="add-lesson">${icon('plus')} ${isMine ? 'Benim programıma ders ekle' : 'Yeni ders ekle'}</button>
       <p class="schedule-note">${icon('info')} Ders kartına dokunarak adı, saatini veya derslik bilgisini düzenleyebilirsin.</p>
     </div>
   `;
@@ -1136,6 +1297,7 @@ function startClock() {
     });
     applyDaypart(now);
     applySkyState();
+    updateReminderStrip(now);
     if (dateKey(now) !== ui.lastDateKey) {
       ui.lastDateKey = dateKey(now);
       ui.scheduleDay = dayNumber(now);
@@ -1796,7 +1958,11 @@ function closeSheet({ immediate = false } = {}) {
 /* -------------------------------------------------------------------------- */
 
 function openLessonSheet(lessonId = null, defaultDay = null) {
-  const lesson = lessonId ? state.lessons.find((item) => item.id === lessonId) : null;
+  // Bugün ekranındaki kart Sema'nın programına ait olabilir; sahibi dersten bul.
+  const mineLesson = lessonId ? (state.myLessons || []).find((item) => item.id === lessonId) : null;
+  const semaLesson = lessonId ? (state.lessons || []).find((item) => item.id === lessonId) : null;
+  const lesson = mineLesson || semaLesson;
+  const owner = mineLesson ? 'mine' : semaLesson ? 'sema' : scheduleOwner();
   const day = lesson
     ? Number(lesson.day)
     : Number(defaultDay || ui.scheduleDay) || dayNumber();
@@ -1804,11 +1970,11 @@ function openLessonSheet(lessonId = null, defaultDay = null) {
   let deleteArmed = false;
 
   const sheet = openSheet({
-    title: isEditing ? 'Dersi düzenle' : 'Yeni ders',
+    title: isEditing ? 'Dersi düzenle' : owner === 'mine' ? 'Benim programıma ders' : 'Yeni ders',
     subtitle: isEditing ? 'Bilgileri güncelle veya dersi kaldır.' : 'Dersin saatini ve yerini ekle.',
     kind: 'lesson',
     content: `
-      <form class="form" data-form="lesson" data-id="${lesson ? escapeHtml(lesson.id) : ''}">
+      <form class="form" data-form="lesson" data-owner="${owner}" data-id="${lesson ? escapeHtml(lesson.id) : ''}">
         <label class="field">
           <span>Ders adı</span>
           <input name="title" maxlength="90" required value="${escapeHtml(lesson?.title || '')}" placeholder="Örn. Sağlık Sosyolojisi" autocomplete="off" />
@@ -1832,7 +1998,7 @@ function openLessonSheet(lessonId = null, defaultDay = null) {
           <button class="primary" type="submit">${icon('check')} ${isEditing ? 'Güncelle' : 'Dersi ekle'}</button>
           <button class="secondary" type="button" data-sheet-close>Vazgeç</button>
         </div>
-        ${isEditing ? `<button class="delete-btn" type="button" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}">${icon('trash')} Dersi sil</button>` : ''}
+        ${isEditing ? `<button class="delete-btn" type="button" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}" data-owner="${owner}">${icon('trash')} Dersi sil</button>` : ''}
       </form>`,
   });
 
@@ -1873,7 +2039,9 @@ function saveLesson(form) {
   if (!start || !end) return fail('Başlangıç ve bitiş saatini seç.');
   if (minutesFromTime(end) <= minutesFromTime(start)) return fail('Bitiş saati başlangıçtan sonra olmalı.');
 
-  const overlap = state.lessons.find(
+  const owner = form.dataset.owner === 'mine' ? 'mine' : 'sema';
+  const target = ownerLessons(owner);
+  const overlap = target.find(
     (lesson) =>
       lesson.id !== id &&
       Number(lesson.day) === day &&
@@ -1885,10 +2053,10 @@ function saveLesson(form) {
   }
 
   if (id) {
-    const lesson = state.lessons.find((item) => item.id === id);
+    const lesson = target.find((item) => item.id === id);
     if (lesson) Object.assign(lesson, { title, day, start, end, place });
   } else {
-    state.lessons.push({ id: createId('l_'), title, day, start, end, place });
+    target.push({ id: createId('l_'), title, day, start, end, place });
   }
   state.ui.scheduleDay = day;
   ui.scheduleDay = day;
@@ -1897,12 +2065,16 @@ function saveLesson(form) {
   renderAll();
   syncSchedule(state);
   updatePushDevice(state);
-  showToast(id ? 'Ders güncellendi.' : 'Ders eklendi.');
+  showToast(id ? 'Ders güncellendi.' : owner === 'mine' ? 'Kendi programına eklendi.' : 'Ders eklendi.');
   return true;
 }
 
-function deleteLesson(id) {
-  state.lessons = state.lessons.filter((lesson) => lesson.id !== id);
+function deleteLesson(id, owner = scheduleOwner()) {
+  if (owner === 'mine') {
+    state.myLessons = state.myLessons.filter((lesson) => lesson.id !== id);
+  } else {
+    state.lessons = state.lessons.filter((lesson) => lesson.id !== id);
+  }
   persist();
   closeSheet();
   renderAll();
@@ -2163,6 +2335,8 @@ function showReminderBanner(due) {
     bar.className = 'reminder-bar';
     document.body.appendChild(bar);
   }
+  bar.dataset.action = 'focus-lesson';
+  bar.dataset.id = lesson.id;
   bar.innerHTML = `
     <span class="reminder-bar__icon">${icon('bell')}</span>
     <div class="reminder-bar__copy">
@@ -2171,6 +2345,7 @@ function showReminderBanner(due) {
     </div>
     <span class="reminder-bar__timer" aria-hidden="true"></span>
     <button class="reminder-bar__close" data-action="dismiss-reminder" aria-label="Uyarıyı kapat">${icon('x')}</button>`;
+  noteReminderShown();
   bar.classList.add('is-visible');
   clearTimeout(reminderHideTimer);
   reminderHideTimer = setTimeout(() => bar.classList.remove('is-visible'), 60000);
@@ -2189,10 +2364,38 @@ function pushHintText() {
   return 'Bu tarayıcı arka plan bildirimini desteklemiyor. Uygulama içi uyarı yine çalışır.';
 }
 
+function upcomingReminderItems(limit = 3) {
+  const settings = reminderSettings(state);
+  if (!settings.enabled) return [];
+  const list = [
+    ...(settings.sema ? state.lessons : []),
+    ...(settings.mine ? state.myLessons : []),
+  ];
+  const now = new Date();
+  const today = dayNumber(now);
+  const minutes = nowMinutes(now);
+  const items = [];
+  for (let offset = 0; offset < 8 && items.length < limit; offset += 1) {
+    const dayId = ((today - 1 + offset) % 7) + 1;
+    for (const lesson of sortedLessons(list, dayId)) {
+      if (offset === 0 && minutesFromTime(lesson.start) <= minutes) continue;
+      items.push({
+        lesson,
+        offset,
+        dayId,
+        owner: state.myLessons.some((item) => item.id === lesson.id) ? 'mine' : 'sema',
+      });
+      if (items.length >= limit) break;
+    }
+  }
+  return items;
+}
+
 function reminderSheetContent() {
   const settings = reminderSettings(state);
   const supported = pushSupported();
-  const permission = 'Notification' in window ? Notification.permission : 'unsupported';
+  const health = pushHealth();
+  const permission = health.permission;
   const status =
     permission === 'granted'
       ? settings.push
@@ -2203,6 +2406,7 @@ function reminderSheetContent() {
         : permission === 'unsupported'
           ? 'Bu tarayıcı desteklemiyor'
           : 'İzin verilmedi';
+  const items = upcomingReminderItems(3);
 
   return `
     <div class="reminder-settings">
@@ -2222,6 +2426,20 @@ function reminderSheetContent() {
         </div>
       </div>
 
+      <div class="reminder-sources">
+        <p class="reminder-sources__title">Hangi program?</p>
+        <div class="reminder-row reminder-row--compact">
+          <div><strong>${escapeHtml(state.profile.name)}'in dersleri</strong><small>${state.lessons.length} ders</small></div>
+          <button class="switch ${settings.sema ? 'is-on' : ''}" data-action="toggle-reminder-source" data-source="sema" role="switch"
+            aria-checked="${settings.sema}" aria-label="${escapeHtml(state.profile.name)}'in dersleri için hatırlatıcı"><span></span></button>
+        </div>
+        <div class="reminder-row reminder-row--compact">
+          <div><strong>Benim derslerim</strong><small>${state.myLessons.length} ders</small></div>
+          <button class="switch ${settings.mine ? 'is-on' : ''}" data-action="toggle-reminder-source" data-source="mine" role="switch"
+            aria-checked="${settings.mine}" aria-label="Kendi derslerim için hatırlatıcı"><span></span></button>
+        </div>
+      </div>
+
       <div class="reminder-push">
         <div class="reminder-row">
           <div><strong>Telefon bildirimi</strong><small>${escapeHtml(status)}</small></div>
@@ -2234,8 +2452,44 @@ function reminderSheetContent() {
             ? 'Uygulama kapalıyken bildirim için Firebase zamanlayıcısı gerekir. Kurulduysa dersten önce telefonuna düşer.'
             : pushHintText()
         }</p>
-        ${permission === 'granted' ? '<button class="text-link" data-action="test-push">Deneme bildirimi gönder</button>' : ''}
+      </div>
+
+      <div class="reminder-health">
+        <div class="reminder-health__head">
+          <span class="live-dot"></span>
+          <strong>Cihaz sağlığı</strong>
+          <span class="health-pill ${permission === 'granted' && settings.push ? 'is-good' : 'is-warn'}">
+            ${permission === 'granted' && settings.push ? 'hazır' : 'kontrol et'}
+          </span>
+        </div>
+        <div class="health-grid">
+          <div><small>İzin</small><strong>${permission === 'granted' ? 'Açık' : permission === 'denied' ? 'Kapalı' : 'Yok'}</strong></div>
+          <div><small>Cihaz</small><strong>${settings.push ? 'Kayıtlı' : 'Kapalı'}</strong></div>
+          <div><small>Son bildirim</small><strong>${health.lastShown ? formatRelativeTime(health.lastShown) : 'Henüz yok'}</strong></div>
+        </div>
+        <div class="health-actions">
+          ${permission === 'granted' ? '<button class="text-link" data-action="test-push">Deneme bildirimi gönder</button>' : ''}
+          ${health.lastTest ? `<small>son deneme ${formatRelativeTime(health.lastTest)}</small>` : ''}
+        </div>
         ${supported ? '' : `<p class="reminder-debug">tanı · ${escapeHtml(pushDebugInfo())}</p>`}
+      </div>
+
+      <div class="reminder-upcoming">
+        <div class="reminder-upcoming__head"><h3>Yaklaşan bildirimler</h3><span>${settings.lead} dk önce</span></div>
+        ${
+          items.length
+            ? `<ul>${items
+                .map(({ lesson, offset, dayId, owner }) => {
+                  const when = offset === 0 ? 'Bugün' : offset === 1 ? 'Yarın' : DAYS[dayId - 1].name;
+                  return `<li>
+                    <span class="reminder-upcoming__dot ${owner === 'mine' ? 'is-mine' : ''}"></span>
+                    <span class="reminder-upcoming__copy"><strong>${escapeHtml(lesson.title)}</strong><small>${when} · ${lesson.start}${lesson.place ? ` · ${escapeHtml(lesson.place)}` : ''}</small></span>
+                    <span class="reminder-upcoming__time">${lesson.start}</span>
+                  </li>`;
+                })
+                .join('')}</ul>`
+            : '<p class="reminder-empty">Açık programlarda yaklaşan ders yok.</p>'
+        }
       </div>
 
       <p class="schedule-note">Hatırlatıcı aynı ders için günde bir kez gösterilir.</p>
@@ -2262,8 +2516,52 @@ function openRemindersSheet() {
 /*  events                                                                    */
 /* -------------------------------------------------------------------------- */
 
+let longPressTimer = null;
+let longPressStart = null;
+let longPressFired = false;
+
+function clearLongPress() {
+  clearTimeout(longPressTimer);
+  longPressTimer = null;
+  longPressStart = null;
+}
+
 function bindGlobalEvents() {
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.pointerType === 'mouse') return;
+      const zone = event.target.closest('#tabbar, .home-top, .page-head h1');
+      if (!zone) return;
+      longPressStart = { x: event.clientX, y: event.clientY };
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => {
+        longPressFired = true;
+        openQuickActionsSheet();
+      }, 480);
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!longPressStart) return;
+      if (Math.hypot(event.clientX - longPressStart.x, event.clientY - longPressStart.y) > 12) {
+        clearLongPress();
+      }
+    },
+    { passive: true },
+  );
+  document.addEventListener('pointerup', clearLongPress, { passive: true });
+  document.addEventListener('pointercancel', clearLongPress, { passive: true });
+
   document.addEventListener('click', (event) => {
+    if (longPressFired) {
+      longPressFired = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const tabButton = event.target.closest('[data-tab]');
     if (tabButton) {
       event.preventDefault();
@@ -2373,9 +2671,51 @@ async function handleAction(element) {
       break;
     case 'delete-lesson': {
       const sheet = ui.sheet;
-      if (sheet?.deleteArmed?.()) deleteLesson(element.dataset.id);
+      if (sheet?.deleteArmed?.()) deleteLesson(element.dataset.id, element.dataset.owner || 'sema');
       break;
     }
+    case 'schedule-owner':
+      setScheduleOwner(element.dataset.owner);
+      break;
+    case 'toggle-reminder-source': {
+      const source = element.dataset.source === 'mine' ? 'mine' : 'sema';
+      setReminderSettings(state, { [source]: !reminderSettings(state)[source] });
+      persist();
+      refreshReminderSheet();
+      renderSchedule();
+      syncSchedule(state);
+      updatePushDevice(state);
+      showToast(
+        `${source === 'mine' ? 'Benim derslerim' : `${state.profile.name}'in dersleri`} hatırlatıcısı ${reminderSettings(state)[source] ? 'açıldı' : 'kapatıldı'}.`,
+      );
+      break;
+    }
+    case 'focus-lesson':
+      closeSheet();
+      setTimeout(() => focusLesson(element.dataset.id), 120);
+      break;
+    case 'quick-today':
+      closeSheet();
+      showTab('today');
+      break;
+    case 'quick-schedule':
+      closeSheet();
+      setScheduleOwner('sema');
+      showTab('schedule');
+      break;
+    case 'quick-mine':
+      closeSheet();
+      setScheduleOwner('mine');
+      showTab('schedule');
+      break;
+    case 'quick-note':
+      closeSheet();
+      showTab('notes');
+      setTimeout(() => openNoteEditor(null, 'text'), 380);
+      break;
+    case 'open-quick-actions':
+      openQuickActionsSheet();
+      break;
     case 'refresh-weather':
       if (!hasLocation()) requestLocation();
       else refreshWeather({ force: true });

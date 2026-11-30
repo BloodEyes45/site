@@ -4,6 +4,7 @@ import { cloudEnabled, writeNode } from './sync.js';
 import { firebaseConfig, vapidPublicKey } from './firebase-config.js';
 
 const REMINDED_KEY = 'sema-reminded-v1';
+const HEALTH_KEY = 'sema-push-health-v1';
 const CHECK_INTERVAL = 20000;
 
 export const LEAD_OPTIONS = [5, 10, 15, 30];
@@ -18,6 +19,8 @@ export function reminderSettings(state) {
     enabled: source.enabled !== false,
     lead,
     push: Boolean(source.push),
+    sema: source.sema !== false,
+    mine: source.mine === true,
   };
 }
 
@@ -64,7 +67,10 @@ export function dueReminder(state, now = new Date()) {
 
   const today = dayNumber(now);
   const minutes = nowMinutes(now);
-  const lessons = sortedLessons(state.lessons || [], today);
+  const lessons = [
+    ...(settings.sema ? sortedLessons(state.lessons || [], today) : []),
+    ...(settings.mine ? sortedLessons(state.myLessons || [], today) : []),
+  ].sort((a, b) => minutesFromTime(a.start) - minutesFromTime(b.start));
   const reminded = readReminded();
 
   for (const lesson of lessons) {
@@ -113,11 +119,44 @@ async function showLocalNotification(lesson, remaining) {
       badge: './icons/icon-192.png',
       tag: `sema-lesson-${lesson.id}`,
       renotify: false,
-      data: { url: './#bugun' },
+      data: { url: `./?lesson=${encodeURIComponent(lesson.id)}#bugun` },
     });
+    rememberHealth({ lastShown: Date.now() });
   } catch {
     // Bildirim desteklenmiyorsa uygulama içi uyarı yeterli.
   }
+}
+
+function readHealth() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HEALTH_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberHealth(patch) {
+  try {
+    localStorage.setItem(HEALTH_KEY, JSON.stringify({ ...readHealth(), ...patch }));
+  } catch {
+    // Depolama kapalıysa sağlık kartı yalnız anlık durumu gösterir.
+  }
+}
+
+export function noteReminderShown() {
+  rememberHealth({ lastShown: Date.now() });
+}
+
+export function pushHealth() {
+  const stored = readHealth();
+  return {
+    scheduler: stored.scheduler || '',
+    lastEnabled: Number(stored.lastEnabled) || 0,
+    lastShown: Number(stored.lastShown) || 0,
+    lastTest: Number(stored.lastTest) || 0,
+    permission: 'Notification' in window ? Notification.permission : 'unsupported',
+  };
 }
 
 export function pushDebugInfo() {
@@ -223,6 +262,7 @@ export async function enablePush(state) {
     const saved = await savePushDevice(state, subscription);
     if (!saved) return { ok: false, error: 'Bildirim aboneliği buluta kaydedilemedi.' };
     setReminderSettings(state, { push: true });
+    rememberHealth({ lastEnabled: Date.now() });
     return { ok: true, subscription };
   } catch (error) {
     return { ok: false, error: error?.message || 'Bildirim aboneliği kurulamadı.' };
@@ -253,6 +293,7 @@ export async function savePushDevice(state, subscription) {
   const json = subscription.toJSON ? subscription.toJSON() : {};
   const settings = reminderSettings(state);
   try {
+    rememberHealth({ lastEnabled: Date.now(), scheduler: 'netlify' });
     await writeNode(`push/devices/${encodeURIComponent(state.couple.uid)}`, {
       uid: state.couple.uid,
       name: state.profile.name,
@@ -287,15 +328,24 @@ export async function updatePushDevice(state) {
 export async function syncSchedule(state) {
   if (!cloudEnabled()) return false;
   try {
+    const settings = reminderSettings(state);
+    const lessons = [];
+    if (settings.sema) {
+      lessons.push(...(state.lessons || []).map((lesson) => ({ ...lesson, owner: 'sema' })));
+    }
+    if (settings.mine) {
+      lessons.push(...(state.myLessons || []).map((lesson) => ({ ...lesson, owner: 'mine' })));
+    }
     await writeNode('push/schedule', {
       timezone: 'Europe/Istanbul',
-      lessons: (state.lessons || []).map((lesson) => ({
+      lessons: lessons.map((lesson) => ({
         id: lesson.id,
         day: Number(lesson.day),
         start: lesson.start,
         end: lesson.end,
         title: lesson.title,
         place: lesson.place || '',
+        owner: lesson.owner,
       })),
       updatedAt: Date.now(),
     });
@@ -318,5 +368,6 @@ export async function sendTestNotification() {
     tag: 'sema-test',
     data: { url: './#bugun' },
   });
+  rememberHealth({ lastTest: Date.now() });
   return { ok: true };
 }

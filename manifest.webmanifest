@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#f4f0e8",
-  "theme_color": "#f5f1e9",
+  "background_color": "#eaf2f8",
+  "theme_color": "#eef4fa",
   "categories": ["lifestyle", "education", "weather"],
   "icons": [
     {
@@ -50,6 +50,12 @@
       "name": "Yeni not",
       "short_name": "Yeni not",
       "url": "./?go=note#notlar",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Benim programım",
+      "short_name": "Benim",
+      "url": "./?go=mine#dersler",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

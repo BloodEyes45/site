@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="tr" data-theme="light">
+<html lang="tr" data-theme="light" data-season="winter">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Sema için günlük ders programı, hava durumu, notlar ve ortak alan." />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f5f1e9" />
+    <meta name="theme-color" content="#eef4fa" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -23,7 +23,81 @@
       <div class="ambient__blob ambient__blob--iris"></div>
       <div class="ambient__blob ambient__blob--mint"></div>
       <div class="ambient__wash"></div>
+      <div class="ambient__snow" aria-hidden="true"></div>
+      <div class="ambient__snow ambient__snow--near" aria-hidden="true"></div>
+      <div class="ambient__frost" aria-hidden="true"></div>
       <div class="ambient__grain"></div>
+    </div>
+
+    <div class="winter-forest" aria-hidden="true">
+      <div class="winter-forest__ground"></div>
+      <svg class="winter-forest__cluster winter-forest__cluster--left" viewBox="0 0 280 340" preserveAspectRatio="xMinYMax meet">
+        <defs>
+          <linearGradient id="snowGroundL" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7fdff" stop-opacity=".96" />
+            <stop offset="1" stop-color="#d6e9f6" stop-opacity=".92" />
+          </linearGradient>
+        </defs>
+        <path d="M0 302 Q68 284 140 298 T280 291 V340 H0 Z" fill="url(#snowGroundL)" />
+        <g opacity=".48" transform="translate(38,152) scale(.96)">
+          <rect x="-4" y="62" width="8" height="26" rx="3" fill="#4b3a2c" />
+          <path d="M0 0 L26 48 H-26 Z" fill="#35655a" />
+          <path d="M0 20 L33 78 H-33 Z" fill="#2c584e" />
+          <path d="M0 42 L40 112 H-40 Z" fill="#234b42" />
+          <path d="M0 0 L14 26 Q4 22 0 27 Q-5 21 -14 26 Z" fill="#effbff" opacity=".9" />
+        </g>
+        <g transform="translate(118,102) scale(1.58)">
+          <rect x="-4" y="62" width="8" height="26" rx="3" fill="#4b3a2c" />
+          <path d="M0 0 L26 48 H-26 Z" fill="#2f5d51" />
+          <path d="M0 20 L33 78 H-33 Z" fill="#275247" />
+          <path d="M0 42 L40 112 H-40 Z" fill="#20453b" />
+          <path d="M0 0 L14 26 Q4 22 0 27 Q-5 21 -14 26 Z" fill="#f2fcff" opacity=".96" />
+          <path d="M0 20 L20 54 Q6 48 0 55 Q-7 48 -21 54 Z" fill="#e9f7ff" opacity=".9" />
+          <path d="M0 42 L28 86 Q8 78 0 87 Q-9 78 -29 86 Z" fill="#e2f4ff" opacity=".84" />
+          <path d="M-40 112 H40 Q20 120 0 120 Q-20 120 -40 112 Z" fill="#f6fdff" opacity=".95" />
+        </g>
+        <g opacity=".72" transform="translate(224,182) scale(.82)">
+          <rect x="-4" y="62" width="8" height="26" rx="3" fill="#4b3a2c" />
+          <path d="M0 0 L26 48 H-26 Z" fill="#35655a" />
+          <path d="M0 20 L33 78 H-33 Z" fill="#2c584e" />
+          <path d="M0 42 L40 112 H-40 Z" fill="#234b42" />
+          <path d="M0 0 L14 26 Q4 22 0 27 Q-5 21 -14 26 Z" fill="#effbff" opacity=".9" />
+          <path d="M0 42 L28 86 Q8 78 0 87 Q-9 78 -29 86 Z" fill="#e2f4ff" opacity=".8" />
+        </g>
+      </svg>
+      <svg class="winter-forest__cluster winter-forest__cluster--right" viewBox="0 0 280 340" preserveAspectRatio="xMaxYMax meet">
+        <defs>
+          <linearGradient id="snowGroundR" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7fdff" stop-opacity=".96" />
+            <stop offset="1" stop-color="#d6e9f6" stop-opacity=".92" />
+          </linearGradient>
+        </defs>
+        <path d="M0 302 Q68 284 140 298 T280 291 V340 H0 Z" fill="url(#snowGroundR)" />
+        <g opacity=".5" transform="translate(52,144) scale(1.08)">
+          <rect x="-4" y="62" width="8" height="26" rx="3" fill="#4b3a2c" />
+          <path d="M0 0 L26 48 H-26 Z" fill="#35655a" />
+          <path d="M0 20 L33 78 H-33 Z" fill="#2c584e" />
+          <path d="M0 42 L40 112 H-40 Z" fill="#234b42" />
+          <path d="M0 0 L14 26 Q4 22 0 27 Q-5 21 -14 26 Z" fill="#effbff" opacity=".9" />
+        </g>
+        <g transform="translate(146,78) scale(1.72)">
+          <rect x="-4" y="62" width="8" height="26" rx="3" fill="#4b3a2c" />
+          <path d="M0 0 L26 48 H-26 Z" fill="#2f5d51" />
+          <path d="M0 20 L33 78 H-33 Z" fill="#275247" />
+          <path d="M0 42 L40 112 H-40 Z" fill="#20453b" />
+          <path d="M0 0 L14 26 Q4 22 0 27 Q-5 21 -14 26 Z" fill="#f2fcff" opacity=".96" />
+          <path d="M0 20 L20 54 Q6 48 0 55 Q-7 48 -21 54 Z" fill="#e9f7ff" opacity=".9" />
+          <path d="M0 42 L28 86 Q8 78 0 87 Q-9 78 -29 86 Z" fill="#e2f4ff" opacity=".84" />
+          <path d="M-40 112 H40 Q20 120 0 120 Q-20 120 -40 112 Z" fill="#f6fdff" opacity=".95" />
+        </g>
+        <g opacity=".7" transform="translate(232,202) scale(.76)">
+          <rect x="-4" y="62" width="8" height="26" rx="3" fill="#4b3a2c" />
+          <path d="M0 0 L26 48 H-26 Z" fill="#35655a" />
+          <path d="M0 20 L33 78 H-33 Z" fill="#2c584e" />
+          <path d="M0 42 L40 112 H-40 Z" fill="#234b42" />
+          <path d="M0 0 L14 26 Q4 22 0 27 Q-5 21 -14 26 Z" fill="#effbff" opacity=".9" />
+        </g>
+      </svg>
     </div>
 
     <div class="app-shell" id="appShell">

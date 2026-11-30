@@ -243,7 +243,7 @@ html[data-theme="dark"] .ambient__wash {
 }
 
 .view {
-  animation: view-in 0.42s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+  position: relative;
 }
 
 .view[hidden] {
@@ -3058,25 +3058,6 @@ html[data-theme="dark"] .answer-bubble--mine {
   pointer-events: none;
 }
 
-.aquarium-fish {
-  position: absolute;
-  top: var(--top);
-  left: -14%;
-  z-index: 3;
-  line-height: 1;
-  animation: aquarium-swim var(--dur) linear var(--delay) infinite;
-  will-change: left, transform;
-  user-select: none;
-  pointer-events: none;
-}
-
-.aquarium-fish__body {
-  display: block;
-  font-size: calc(30px * var(--scale));
-  filter: drop-shadow(0 5px 5px rgba(8, 45, 60, 0.18));
-  animation: aquarium-bob var(--bob) ease-in-out infinite alternate;
-}
-
 .aquarium-food {
   position: absolute;
   inset: 0;
@@ -3317,19 +3298,6 @@ html[data-theme="dark"] .aquarium-species.is-owned {
 
 .aquarium-panel + .notes-section {
   margin-top: 20px;
-}
-
-@keyframes aquarium-swim {
-  0% { left: -14%; transform: scaleX(var(--flip)); }
-  44% { left: 100%; transform: scaleX(var(--flip)); }
-  50% { left: 100%; transform: scaleX(var(--flip-back)); }
-  94% { left: -14%; transform: scaleX(var(--flip-back)); }
-  100% { left: -14%; transform: scaleX(var(--flip)); }
-}
-
-@keyframes aquarium-bob {
-  from { transform: translateY(-3px) rotate(-2deg); }
-  to { transform: translateY(3px) rotate(2deg); }
 }
 
 @keyframes aquarium-sway {
@@ -5436,17 +5404,6 @@ html[data-theme="dark"] .tile-map__attribution {
 
 /* ------------------------------ animations ------------------------------ */
 
-@keyframes view-in {
-  from {
-    opacity: 0;
-    transform: translateY(9px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes sky-twinkle {
   0%,
   100% {
@@ -5651,57 +5608,6 @@ html[data-theme="dark"] .tile-map__attribution {
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes leaf-sway {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(1.8deg);
-  }
-}
-
-@keyframes flower-breathe {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.045) rotate(2deg);
-  }
-}
-
-@keyframes drop-fall {
-  0% {
-    opacity: 0;
-    transform: translateY(0) scale(0.8);
-  }
-  18% {
-    opacity: 1;
-  }
-  78% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(128px) scale(0.65);
-  }
-}
-
-@keyframes heart-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.7);
-  }
-  25% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-72px) scale(1.1);
   }
 }
 
@@ -6938,18 +6844,6 @@ html[data-daypart="night"] .aquarium-tank__light {
   opacity: 0.55;
 }
 
-.aquarium-fish__body {
-  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5);
-}
-
-.aquarium-fish.is-scared .aquarium-fish__body {
-  transform: scale(1.18) translateY(-7px);
-}
-
-.aquarium-fish.is-scared {
-  filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.45));
-}
-
 /* 9 · selamlama tipografisi */
 .hero__title {
   font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
@@ -6963,11 +6857,6 @@ html[data-daypart="night"] .aquarium-tank__light {
 }
 
 /* 10 · geçiş süreleri */
-.view {
-  animation-duration: 0.52s;
-  animation-timing-function: cubic-bezier(0.22, 0.88, 0.24, 1.04);
-}
-
 .sheet {
   transition:
     transform 0.46s cubic-bezier(0.2, 0.9, 0.22, 1.02),
@@ -7284,25 +7173,6 @@ html[data-theme="dark"] .tabbar__item.is-active {
   to { transform: translate3d(5%, 3%, 0) scale(1.1); }
 }
 
-/* sekmeler: içerik yönüne göre kayma */
-.view[data-slide="next"] {
-  animation: view-in-next 0.44s cubic-bezier(0.22, 0.9, 0.28, 1) both;
-}
-
-.view[data-slide="prev"] {
-  animation: view-in-prev 0.44s cubic-bezier(0.22, 0.9, 0.28, 1) both;
-}
-
-@keyframes view-in-next {
-  from { opacity: 0; transform: translate3d(44px, 0, 0) scale(0.986); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes view-in-prev {
-  from { opacity: 0; transform: translate3d(-44px, 0, 0) scale(0.986); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
 /* kaydırma: üst çubuk sabitlenir, hero başlığı küçülür */
 .home-top {
   position: sticky;
@@ -7439,4 +7309,1098 @@ html[data-theme="dark"] .tabbar__item.is-active {
   0% { opacity: 0; transform: rotate(-26deg) scale(0.62); }
   32% { opacity: 0.9; }
   100% { opacity: 0; transform: rotate(22deg) scale(1.14); }
+}
+
+/* =========================================================
+   Sema 1.8 — kış, ikinci program, canlı akvaryum, geçişler
+   ========================================================= */
+
+/* ------------------------------ kış paleti ------------------------------ */
+
+html[data-season="winter"]:not([data-theme="dark"]) {
+  --bg: #eaf2f8;
+  --bg-deep: #d7e6f1;
+  --ink: #172534;
+  --ink-2: #4d6173;
+  --ink-3: #7e92a4;
+  --glass: rgba(249, 252, 255, 0.58);
+  --glass-strong: rgba(253, 255, 255, 0.84);
+  --glass-soft: rgba(241, 248, 255, 0.5);
+  --nav-bg: rgba(249, 252, 255, 0.72);
+  --stroke: rgba(255, 255, 255, 0.9);
+  --stroke-soft: rgba(26, 58, 84, 0.1);
+  --field: rgba(255, 255, 255, 0.7);
+  --shadow: 0 26px 70px -34px rgba(24, 53, 79, 0.42);
+  --shadow-soft: 0 14px 36px -22px rgba(24, 53, 79, 0.3);
+  --accent: #e5778f;
+  --accent-deep: #cf5a78;
+  --accent-2: #7887ea;
+  --accent-3: #46b4c6;
+  --peach: #ffc6ae;
+  --highlight: rgba(255, 255, 255, 0.95);
+  --map-fallback: #dde9f2;
+}
+
+html[data-season="winter"][data-theme="dark"] {
+  --bg: #070d15;
+  --bg-deep: #0b1420;
+  --ink: #eef6ff;
+  --ink-2: #a9bccd;
+  --ink-3: #74899b;
+  --glass: rgba(17, 29, 42, 0.62);
+  --glass-strong: rgba(22, 36, 51, 0.86);
+  --glass-soft: rgba(16, 28, 41, 0.5);
+  --nav-bg: rgba(17, 29, 42, 0.76);
+  --stroke: rgba(198, 228, 255, 0.14);
+  --stroke-soft: rgba(198, 228, 255, 0.1);
+  --field: rgba(198, 228, 255, 0.07);
+  --shadow: 0 30px 80px -34px rgba(0, 0, 0, 0.88);
+  --shadow-soft: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  --accent: #ff93a8;
+  --accent-deep: #f1738d;
+  --accent-2: #9a96ff;
+  --accent-3: #5fd2d0;
+  --peach: #ffc9ad;
+  --map-fallback: #0d1a27;
+}
+
+/* ------------------------------ kar & ayaz ------------------------------ */
+
+.ambient__snow {
+  display: none;
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.7px, transparent 2.3px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.45) 0 0.9px, transparent 1.6px);
+  background-size: 118px 118px, 173px 173px, 79px 79px;
+  background-position: 0 0, 43px 67px, 21px 39px;
+}
+
+html[data-season="winter"] .ambient__snow {
+  display: block;
+  opacity: 0.84;
+  animation: winter-snow 42s linear infinite;
+}
+
+html[data-season="winter"] .ambient__snow--near {
+  background-size: 246px 246px, 352px 352px, 158px 158px;
+  background-position: 12px 8px, 74px 96px, 33px 51px;
+  opacity: 0.58;
+  filter: blur(0.45px);
+  animation: winter-snow-near 23s linear infinite;
+}
+
+html[data-season="winter"] .ambient {
+  background:
+    radial-gradient(100% 70% at 76% -12%, rgba(167, 205, 238, 0.6), transparent 60%),
+    radial-gradient(90% 60% at 8% 18%, rgba(199, 189, 246, 0.3), transparent 66%),
+    linear-gradient(180deg, #eef6fb 0%, var(--bg) 52%, var(--bg-deep) 100%);
+}
+
+html[data-season="winter"][data-theme="dark"] .ambient {
+  background:
+    radial-gradient(100% 70% at 76% -12%, rgba(59, 96, 140, 0.45), transparent 60%),
+    radial-gradient(90% 60% at 8% 18%, rgba(84, 72, 150, 0.28), transparent 66%),
+    linear-gradient(180deg, #08111c 0%, #070d15 52%, #0b1420 100%);
+}
+
+html[data-season="winter"] .ambient__blob--peach {
+  background: radial-gradient(circle at 40% 40%, #d9ecff, #e7dcff 48%, transparent 72%);
+  opacity: 0.55;
+}
+
+html[data-season="winter"] .ambient__blob--iris {
+  background: radial-gradient(circle at 55% 45%, #c3d9ff, #b7c9f4 48%, transparent 72%);
+  opacity: 0.42;
+}
+
+html[data-season="winter"] .ambient__blob--mint {
+  background: radial-gradient(circle at 50% 50%, #c9ecf2, #d8ecdd 48%, transparent 72%);
+  opacity: 0.3;
+}
+
+html[data-season="winter"][data-theme="dark"] .ambient__blob--peach {
+  background: radial-gradient(circle at 40% 40%, #345b78, #3b4a72 48%, transparent 72%);
+}
+
+html[data-season="winter"][data-theme="dark"] .ambient__blob--iris {
+  background: radial-gradient(circle at 55% 45%, #364a86, #2b3a68 48%, transparent 72%);
+}
+
+html[data-season="winter"][data-theme="dark"] .ambient__blob--mint {
+  background: radial-gradient(circle at 50% 50%, #2c5b61, #324f4a 48%, transparent 72%);
+}
+
+html[data-season="winter"] .ambient__wash {
+  background: radial-gradient(72% 50% at 50% -4%, rgba(255, 255, 255, 0.68), transparent 76%);
+}
+
+html[data-season="winter"][data-theme="dark"] .ambient__wash {
+  background: radial-gradient(72% 50% at 50% -4%, rgba(173, 214, 255, 0.08), transparent 76%);
+}
+
+.ambient__frost {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+html[data-season="winter"] .ambient__frost {
+  display: block;
+  background:
+    radial-gradient(120% 90% at 50% 118%, transparent 54%, rgba(232, 245, 255, 0.6) 100%),
+    radial-gradient(80% 60% at 0% 0%, rgba(255, 255, 255, 0.35), transparent 48%);
+  opacity: 0.75;
+}
+
+html[data-season="winter"][data-theme="dark"] .ambient__frost {
+  background:
+    radial-gradient(120% 90% at 50% 118%, transparent 54%, rgba(7, 16, 27, 0.7) 100%),
+    radial-gradient(80% 60% at 0% 0%, rgba(146, 190, 235, 0.1), transparent 48%);
+  opacity: 0.9;
+}
+
+/* ------------------------------ kış koruluğu ------------------------------ */
+
+.winter-forest {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html[data-season="winter"] .winter-forest {
+  display: block;
+}
+
+.winter-forest__ground {
+  position: absolute;
+  right: -5%;
+  bottom: -16px;
+  left: -5%;
+  height: clamp(54px, 9vh, 92px);
+  border-radius: 50% 50% 0 0 / 72% 72% 0 0;
+  background: linear-gradient(180deg, rgba(251, 254, 255, 0.95), rgba(214, 233, 246, 0.9));
+  box-shadow: 0 -18px 42px rgba(255, 255, 255, 0.35);
+}
+
+html[data-season="winter"][data-theme="dark"] .winter-forest__ground {
+  background: linear-gradient(180deg, rgba(31, 53, 74, 0.9), rgba(16, 30, 45, 0.95));
+  box-shadow: 0 -18px 42px rgba(126, 184, 232, 0.12);
+}
+
+.winter-forest__cluster {
+  position: absolute;
+  bottom: -8px;
+  width: clamp(155px, 25vw, 285px);
+  height: auto;
+  aspect-ratio: 280 / 340;
+  opacity: 0.96;
+  filter: drop-shadow(0 12px 22px rgba(28, 58, 82, 0.18));
+}
+
+.winter-forest__cluster--left {
+  left: -14px;
+}
+
+.winter-forest__cluster--right {
+  right: -14px;
+  scale: -1 1;
+}
+
+html[data-season="winter"][data-theme="dark"] .winter-forest__cluster {
+  opacity: 0.88;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45)) brightness(0.86) saturate(0.92);
+}
+
+@media (max-width: 640px) {
+  .winter-forest__cluster {
+    width: clamp(150px, 42vw, 220px);
+    opacity: 0.9;
+  }
+
+  .winter-forest__cluster--left {
+    left: -34px;
+  }
+
+  .winter-forest__cluster--right {
+    right: -34px;
+  }
+}
+
+html[data-season="winter"] .hero {
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 26px 70px -40px rgba(27, 59, 88, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(140, 190, 225, 0.28);
+}
+
+html[data-season="winter"] .hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 14px;
+  background:
+    radial-gradient(42% 120% at 10% 0%, rgba(255, 255, 255, 0.9), transparent 72%),
+    radial-gradient(34% 110% at 38% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
+    radial-gradient(46% 120% at 78% 0%, rgba(255, 255, 255, 0.8), transparent 72%);
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+html[data-season="winter"] .hero[data-sky="clear-day"],
+html[data-season="winter"] .hero[data-sky="partly-day"],
+html[data-season="winter"] .hero[data-sky="cloudy"],
+html[data-season="winter"] .hero[data-sky="fog"] {
+  --sky-glow: rgba(158, 205, 240, 0.5);
+  --sky-tint: rgba(118, 148, 224, 0.18);
+}
+
+html[data-season="winter"] .hero-sky__snow {
+  opacity: 0.48;
+  animation: sky-snow 15s linear infinite;
+}
+
+html[data-theme="dark"] .hero::after {
+  opacity: 0.22;
+}
+
+html[data-season="winter"][data-theme="dark"] .hero {
+  border-color: rgba(198, 228, 255, 0.16);
+  box-shadow:
+    0 30px 80px -40px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-season="winter"] .tabbar,
+html[data-season="winter"] .home-top {
+  backdrop-filter: blur(34px) saturate(185%);
+  -webkit-backdrop-filter: blur(34px) saturate(185%);
+}
+
+@keyframes winter-snow {
+  from { background-position: 0 -140px, 43px -60px, 21px -30px; }
+  to { background-position: 18px 320px, 12px 420px, 46px 340px; }
+}
+
+@keyframes winter-snow-near {
+  from { background-position: -30px -180px, 74px -60px, 33px -130px; }
+  to { background-position: 46px 360px, 12px 520px, 88px 300px; }
+}
+
+/* ------------------------------ geçişler ------------------------------ */
+
+.view,
+.view[data-slide="next"],
+.view[data-slide="prev"] {
+  animation: none;
+}
+
+.view.is-entering > * {
+  animation: view-child-in 0.5s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+.view.is-entering > *:nth-child(2) { animation-delay: 0.05s; }
+.view.is-entering > *:nth-child(3) { animation-delay: 0.1s; }
+.view.is-entering > *:nth-child(4) { animation-delay: 0.14s; }
+.view.is-entering > *:nth-child(5) { animation-delay: 0.18s; }
+.view.is-entering > *:nth-child(6) { animation-delay: 0.22s; }
+
+@keyframes view-child-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.tabbar__item.is-active .icon {
+  animation: tab-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+@keyframes tab-pop {
+  0% { transform: translateY(0) scale(0.86); }
+  55% { transform: translateY(-3px) scale(1.14); }
+  100% { transform: translateY(-1px) scale(1.04); }
+}
+
+.primary:active,
+.secondary:active,
+.round-btn:active,
+.tabbar__item:active,
+.text-link:active {
+  transform: scale(0.96);
+}
+
+.round-btn,
+.primary,
+.secondary,
+.text-link {
+  transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+/* ------------------------------ program seçimi ------------------------------ */
+
+.schedule-owner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 2px 0 14px;
+  padding: 5px;
+  border: 1px solid var(--stroke);
+  border-radius: 21px;
+  background: var(--glass-soft);
+  box-shadow: inset 0 1px 0 var(--highlight);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.schedule-owner__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 16px;
+  color: var(--ink-2);
+  text-align: left;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.18s ease;
+}
+
+.schedule-owner__item.is-active {
+  background: var(--glass-strong);
+  color: var(--ink);
+  box-shadow:
+    0 10px 22px -16px rgba(34, 54, 76, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.schedule-owner__item:active {
+  transform: scale(0.97);
+}
+
+.schedule-owner__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 31px;
+  height: 31px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--accent), var(--peach));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.schedule-owner__avatar--mine {
+  background: linear-gradient(145deg, var(--accent-2), var(--accent-3));
+}
+
+.schedule-owner__avatar .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.schedule-owner__copy {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.schedule-owner__copy strong {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 720;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-owner__copy small {
+  color: var(--ink-3);
+  font-size: 8.5px;
+  font-weight: 600;
+}
+
+.owner-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -4px 0 12px;
+  padding: 9px 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent-2) 32%, transparent);
+  border-radius: 14px;
+  color: var(--ink-2);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.owner-note .icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--accent-2);
+}
+
+.schedule-page.is-mine .lesson-card {
+  box-shadow:
+    0 18px 34px -28px color-mix(in srgb, var(--accent-2) 70%, rgba(40, 54, 74, 0.5)),
+    inset 0 1px 0 var(--highlight);
+}
+
+/* ------------------------------ yaklaşan ders ------------------------------ */
+
+.next-reminder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 14px 0 2px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--stroke));
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+    var(--glass-strong);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--highlight);
+  text-align: left;
+  animation: reminder-strip-in 0.55s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+.next-reminder:active {
+  transform: scale(0.985);
+}
+
+.next-reminder__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.next-reminder__ring::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: ring-pulse 2.8s ease-out infinite;
+}
+
+.next-reminder__ring span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 15%, transparent);
+  animation: reminder-dot 1.8s ease-in-out infinite;
+}
+
+.next-reminder__copy {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.next-reminder__eyebrow {
+  color: var(--accent-deep);
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.next-reminder__copy strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 720;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.next-reminder__copy small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 9px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.next-reminder__time {
+  margin-left: auto;
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.next-reminder__time small {
+  margin-left: 1px;
+  color: var(--ink-3);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+@keyframes reminder-strip-in {
+  from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes reminder-dot {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* ------------------------------ bildirim sağlığı ------------------------------ */
+
+.reminder-sources {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--stroke-soft);
+}
+
+.reminder-sources__title {
+  margin: 0 0 2px;
+  color: var(--ink-3);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reminder-row--compact {
+  padding: 8px 0;
+}
+
+.reminder-health {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--stroke-soft);
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent-3) 12%, transparent), transparent 60%),
+    var(--glass-soft);
+}
+
+.reminder-health__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.reminder-health__head strong {
+  font-size: 11px;
+  font-weight: 720;
+}
+
+.health-pill {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.health-pill.is-good {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
+}
+
+.health-pill.is-warn {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-deep);
+}
+
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.health-grid div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: var(--glass);
+}
+
+.health-grid small {
+  color: var(--ink-3);
+  font-size: 8px;
+  font-weight: 650;
+}
+
+.health-grid strong {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.health-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.health-actions small {
+  color: var(--ink-3);
+  font-size: 8px;
+}
+
+.reminder-upcoming {
+  margin-top: 16px;
+}
+
+.reminder-upcoming__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.reminder-upcoming__head h3 {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 720;
+}
+
+.reminder-upcoming__head span {
+  color: var(--ink-3);
+  font-size: 8px;
+  font-weight: 650;
+}
+
+.reminder-upcoming ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reminder-upcoming li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--stroke-soft);
+  border-radius: 13px;
+  background: var(--glass-soft);
+}
+
+.reminder-upcoming__dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.reminder-upcoming__dot.is-mine {
+  background: var(--accent-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 14%, transparent);
+}
+
+.reminder-upcoming__copy {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.reminder-upcoming__copy strong {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 680;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reminder-upcoming__copy small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 8.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reminder-upcoming__time {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.reminder-empty {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 9.5px;
+}
+
+/* ------------------------------ hızlı menü ------------------------------ */
+
+.quick-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.quick-action {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--stroke-soft);
+  border-radius: 18px;
+  background: var(--glass-soft);
+  text-align: left;
+  transition: transform 0.16s ease, background 0.2s ease;
+}
+
+.quick-action:active {
+  transform: scale(0.98);
+  background: var(--glass);
+}
+
+.quick-action > .icon:first-child {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: var(--accent-deep);
+}
+
+.quick-action > .icon:last-child {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  color: var(--ink-3);
+}
+
+.quick-action span {
+  display: grid;
+  gap: 1px;
+}
+
+.quick-action strong {
+  font-size: 11.5px;
+  font-weight: 720;
+}
+
+.quick-action small {
+  color: var(--ink-3);
+  font-size: 8.5px;
+}
+
+/* ------------------------------ bildirimden gelen ders ------------------------------ */
+
+.class-focus.is-flash,
+.lesson-card.is-flash,
+.class-row.is-flash {
+  animation: lesson-flash 2.4s ease both;
+}
+
+@keyframes lesson-flash {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  15% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent), var(--shadow-soft); }
+  55% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent), var(--shadow-soft); }
+}
+
+/* ------------------------------ akvaryum: yön, zemin, dekor ------------------------------ */
+
+.aquarium-fish {
+  position: absolute;
+  top: var(--top);
+  left: var(--from);
+  z-index: 3;
+  line-height: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  will-change: left;
+  animation: aquarium-swim var(--dur) linear var(--delay) infinite;
+}
+
+.aquarium-fish__body {
+  display: block;
+  font-size: calc(30px * var(--scale));
+  filter: drop-shadow(0 5px 5px rgba(8, 45, 60, 0.18));
+  transform: scaleX(var(--face, 1));
+  animation: aquarium-bob var(--bob) ease-in-out infinite alternate;
+}
+
+.aquarium-fish.is-scared {
+  filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.45));
+  transition: filter 0.3s ease;
+}
+
+.aquarium-fish.is-scared .aquarium-fish__body {
+  animation: fish-scare 0.8s ease;
+}
+
+@keyframes aquarium-swim {
+  from { left: var(--from); }
+  to { left: var(--to); }
+}
+
+@keyframes aquarium-bob {
+  from { transform: translateY(-3px) rotate(-2deg) scaleX(var(--face, 1)); }
+  to { transform: translateY(3px) rotate(2deg) scaleX(var(--face, 1)); }
+}
+
+@keyframes fish-scare {
+  0% { transform: translateY(0) rotate(0) scaleX(var(--face, 1)); }
+  25% { transform: translateY(-9px) rotate(-7deg) scaleX(var(--face, 1)) scale(1.06); }
+  60% { transform: translateY(4px) rotate(6deg) scaleX(var(--face, 1)); }
+  100% { transform: translateY(0) rotate(0) scaleX(var(--face, 1)); }
+}
+
+.aquarium-floor {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.aquarium-critter {
+  position: absolute;
+  bottom: 10px;
+  left: var(--left);
+  line-height: 1;
+  transform-origin: center bottom;
+  animation: critter-patrol var(--speed) ease-in-out var(--delay) infinite;
+  filter: drop-shadow(0 4px 4px rgba(8, 45, 60, 0.2));
+  will-change: transform;
+}
+
+.aquarium-critter__body {
+  display: block;
+  font-size: calc(23px * var(--scale));
+  animation: critter-bob 2.6s ease-in-out infinite alternate;
+}
+
+.aquarium-critter--turtle {
+  bottom: 9px;
+}
+
+.aquarium-critter--turtle .aquarium-critter__body {
+  font-size: calc(28px * var(--scale));
+  animation-duration: 3.6s;
+}
+
+.aquarium-critter--crab .aquarium-critter__body {
+  font-size: calc(21px * var(--scale));
+  animation: crab-scuttle 0.9s ease-in-out infinite alternate;
+}
+
+.aquarium-critter--snail {
+  bottom: 11px;
+}
+
+.aquarium-critter--snail .aquarium-critter__body {
+  font-size: calc(19px * var(--scale));
+  animation-duration: 4.8s;
+}
+
+.aquarium-critter--snail::after {
+  content: "";
+  position: absolute;
+  right: 60%;
+  bottom: -2px;
+  width: 26px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45));
+  opacity: 0.7;
+}
+
+.aquarium-critter.is-static {
+  bottom: 13px;
+  animation: none;
+}
+
+.aquarium-critter__star {
+  display: block;
+  width: calc(20px * var(--scale));
+  height: calc(20px * var(--scale));
+  background: linear-gradient(160deg, #ffd2c8, #ef8f8f 55%, #c95f74);
+  clip-path: polygon(50% 0%, 61% 36%, 100% 38%, 69% 60%, 80% 100%, 50% 76%, 20% 100%, 31% 60%, 0% 38%, 39% 36%);
+  animation: starfish-breathe 4.8s ease-in-out infinite;
+  filter: drop-shadow(0 3px 4px rgba(96, 37, 55, 0.28));
+}
+
+@keyframes critter-patrol {
+  0% { transform: translateX(0) scaleX(var(--face, 1)); }
+  46% { transform: translateX(var(--travel)) scaleX(var(--face, 1)); }
+  50% { transform: translateX(var(--travel)) scaleX(calc(var(--face, 1) * -1)); }
+  96% { transform: translateX(0) scaleX(calc(var(--face, 1) * -1)); }
+  100% { transform: translateX(0) scaleX(var(--face, 1)); }
+}
+
+@keyframes critter-bob {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-2px) rotate(2deg); }
+}
+
+@keyframes crab-scuttle {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-1px) rotate(5deg); }
+}
+
+@keyframes starfish-breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+  50% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+}
+
+.aquarium-tank__rays {
+  position: absolute;
+  inset: -20% -10% auto;
+  z-index: 1;
+  height: 130%;
+  background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.22) 44%, transparent 54%, rgba(255, 255, 255, 0.14) 66%, transparent 74%);
+  mix-blend-mode: soft-light;
+  animation: tank-rays 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes tank-rays {
+  from { transform: translateX(-5%) skewX(-3deg); opacity: 0.55; }
+  to { transform: translateX(6%) skewX(4deg); opacity: 0.95; }
+}
+
+.aquarium-tank__chest {
+  position: absolute;
+  left: 57%;
+  bottom: 16px;
+  z-index: 3;
+  width: 34px;
+  height: 21px;
+  border-radius: 4px 4px 6px 6px;
+  background: linear-gradient(180deg, #a9743f 0%, #7d5028 58%, #573618 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 178, 0.5),
+    0 4px 6px rgba(8, 42, 52, 0.28);
+}
+
+.aquarium-tank__chest::before {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: 55%;
+  left: -2px;
+  height: 8px;
+  border-radius: 7px 7px 2px 2px;
+  background: linear-gradient(180deg, #c08a4d, #8a5a2c);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 186, 0.5);
+}
+
+.aquarium-tank__chest i {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 6px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffe2a1;
+  box-shadow: 0 0 7px rgba(255, 218, 138, 0.8);
+  transform: translateX(-50%);
+}
+
+.aquarium-tank__shell {
+  position: absolute;
+  bottom: 14px;
+  z-index: 2;
+  width: 12px;
+  height: 8px;
+  border-radius: 50% 50% 38% 38%;
+  background: linear-gradient(180deg, #ffe8e0, #e9b4b4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  opacity: 0.85;
+}
+
+.aquarium-tank__shell--1 { left: 76%; transform: rotate(-12deg); }
+.aquarium-tank__shell--2 { left: 10%; width: 9px; height: 6px; transform: rotate(18deg); opacity: 0.65; }
+
+.aquarium-tap {
+  position: absolute;
+  z-index: 6;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: aquarium-tap 0.95s ease-out forwards;
+}
+
+@keyframes aquarium-tap {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(5.4); }
+}
+
+.aquarium-tank[data-theme="snow"] .aquarium-critter__body,
+.aquarium-tank[data-theme="space"] .aquarium-critter__body {
+  filter: drop-shadow(0 3px 5px rgba(8, 24, 42, 0.4));
+}
+
+.aquarium-tank[data-theme="snow"] .aquarium-tank__chest {
+  filter: saturate(0.65) brightness(1.1);
+}
+
+.aquarium-tank[data-theme="space"] .aquarium-tank__chest i {
+  background: #d8c6ff;
+  box-shadow: 0 0 9px rgba(200, 166, 255, 0.95);
+}
+
+/* ------------------------------ küçük ekranlar ------------------------------ */
+
+@media (max-width: 390px) {
+  .next-reminder {
+    gap: 9px;
+    padding: 11px 12px;
+  }
+  .next-reminder__time {
+    font-size: 20px;
+  }
+  .health-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .schedule-owner__copy small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient__snow,
+  .hero-sky__snow,
+  .view.is-entering > *,
+  .next-reminder,
+  .tabbar__item.is-active .icon {
+    animation: none !important;
+  }
 }

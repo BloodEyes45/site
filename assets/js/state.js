@@ -1,4 +1,4 @@
-import { seedLessons } from './data.js';
+import { seedLessons, seedMyLessons } from './data.js';
 
 export const STORAGE_KEY = 'sema-app-state-v3';
 
@@ -12,7 +12,7 @@ export function createId(prefix = '') {
 
 export function defaultState() {
   return {
-    version: 5,
+    version: 6,
     createdAt: Date.now(),
     profile: {
       name: 'Sema',
@@ -25,6 +25,8 @@ export function defaultState() {
         enabled: true,
         lead: 10,
         push: false,
+        sema: true,
+        mine: false,
       },
     },
     location: {
@@ -37,6 +39,7 @@ export function defaultState() {
       source: 'unknown',
     },
     lessons: [],
+    myLessons: [],
     weather: {
       key: '',
       fetchedAt: 0,
@@ -54,6 +57,7 @@ export function defaultState() {
     ui: {
       lastTab: 'today',
       scheduleDay: null,
+      scheduleOwner: 'sema',
     },
   };
 }
@@ -85,6 +89,7 @@ function normalizeState(raw) {
       accuracy: numberOrNull(raw.location?.accuracy),
     },
     lessons: Array.isArray(raw.lessons) ? raw.lessons.filter(Boolean) : base.lessons,
+    myLessons: Array.isArray(raw.myLessons) ? raw.myLessons.filter(Boolean) : base.myLessons,
     weather: { ...base.weather, ...(raw.weather || {}) },
     couple: {
       ...base.couple,
@@ -108,14 +113,18 @@ function normalizeState(raw) {
   if (!state.profile.name) state.profile.name = 'Sema';
   if (!state.profile.partnerName) state.profile.partnerName = 'Aşkım';
 
-  state.lessons = state.lessons.map((lesson) => ({
+  const normalizeLesson = (lesson) => ({
     id: lesson.id || createId('l_'),
     day: Number(lesson.day) || 1,
     start: lesson.start || '09:00',
     end: lesson.end || '10:00',
     title: String(lesson.title || 'İsimsiz ders').trim(),
     place: String(lesson.place || '').trim(),
-  }));
+  });
+
+  state.lessons = state.lessons.map(normalizeLesson);
+  state.myLessons = state.myLessons.map(normalizeLesson);
+  if (state.ui.scheduleOwner !== 'mine') state.ui.scheduleOwner = 'sema';
 
   return state;
 }
@@ -144,6 +153,15 @@ export function loadState() {
 
   if (Number(state.version || 0) < 5) {
     state.version = 5;
+    saveState(state);
+  }
+
+  if (!Array.isArray(raw?.myLessons)) {
+    state.myLessons = seedMyLessons();
+    state.version = 6;
+    saveState(state);
+  } else if (Number(state.version || 0) < 6) {
+    state.version = 6;
     saveState(state);
   }
   return state;

@@ -1,13 +1,18 @@
 import { cloudEnabled, patchNode, readNode, writeNode } from './sync.js';
 
 const SPECIES = [
-  { id: 'clown', emoji: '🐠', name: 'Palyaço', cost: 0 },
-  { id: 'blue', emoji: '🐟', name: 'Mavi', cost: 0 },
-  { id: 'puffer', emoji: '🐡', name: 'Balon', cost: 2 },
-  { id: 'turtle', emoji: '🐢', name: 'Kaplumbağa', cost: 4 },
-  { id: 'shrimp', emoji: '🦐', name: 'Karides', cost: 6 },
-  { id: 'octopus', emoji: '🐙', name: 'Ahtapot', cost: 8 },
+  { id: 'clown', emoji: '🐠', name: 'Palyaço', cost: 0, zone: 'water' },
+  { id: 'blue', emoji: '🐟', name: 'Mavi', cost: 0, zone: 'water' },
+  { id: 'puffer', emoji: '🐡', name: 'Balon', cost: 2, zone: 'water' },
+  { id: 'shrimp', emoji: '🦐', name: 'Karides', cost: 6, zone: 'water' },
+  { id: 'octopus', emoji: '🐙', name: 'Ahtapot', cost: 8, zone: 'water' },
+  { id: 'turtle', emoji: '🐢', name: 'Kaplumbağa', cost: 4, zone: 'floor' },
+  { id: 'crab', emoji: '🦀', name: 'Yengeç', cost: 6, zone: 'floor' },
+  { id: 'snail', emoji: '🐌', name: 'Salyangoz', cost: 3, zone: 'floor' },
+  { id: 'starfish', emoji: '', name: 'Deniz yıldızı', cost: 5, zone: 'floor' },
 ];
+
+const FLOOR_SEEDS = ['turtle', 'crab', 'snail', 'starfish'];
 
 const THEMES = [
   { id: 'lagoon', label: 'Lagün' },
@@ -54,9 +59,14 @@ function freshAquarium() {
     events: {},
     purchases: {},
     theme: 'lagoon',
+    floorSeeded: true,
     fish: {
       f_seed_clown: { species: 'clown', by: 'seed', at },
       f_seed_blue: { species: 'blue', by: 'seed', at },
+      f_seed_turtle: { species: 'turtle', by: 'seed', at },
+      f_seed_crab: { species: 'crab', by: 'seed', at },
+      f_seed_snail: { species: 'snail', by: 'seed', at },
+      f_seed_starfish: { species: 'starfish', by: 'seed', at },
     },
   };
 }
@@ -108,19 +118,48 @@ function fishFor(species, uid, at) {
   return { species, by: uid, at, id: `f_${uid}_${at}_${random}` };
 }
 
+function hashOf(value) {
+  let hash = 0;
+  for (const char of String(value || '')) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash;
+}
+
 function fishHtml(item) {
   const species = speciesById(item.species);
-  if (!species) return '';
-  let hash = 0;
-  for (const char of String(item.id || '')) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  const top = 14 + (hash % 52);
-  const duration = 18 + (hash % 12);
+  if (!species || species.zone !== 'water') return '';
+  const hash = hashOf(item.id);
+  const top = 12 + (hash % 54);
+  const duration = 22 + (hash % 16);
   const delay = -(hash % duration);
   const scale = 0.8 + (hash % 42) / 100;
-  const flip = hash % 2 ? -1 : 1;
+  // Emoji balıklar sola bakar; sağa giderken gövde çevrilir.
+  const rightward = hash % 2 === 0;
+  const face = rightward ? -1 : 1;
+  const from = rightward ? '-16%' : '104%';
+  const to = rightward ? '104%' : '-16%';
   const bob = Math.max(2.8, duration / 4).toFixed(1);
-  return `<span class="aquarium-fish" style="--top:${top}%;--dur:${duration}s;--delay:${delay}s;--scale:${scale};--flip:${flip};--flip-back:${-flip};--bob:${bob}s" title="${species.name}" aria-label="${species.name}">
+  return `<span class="aquarium-fish ${rightward ? 'is-right' : 'is-left'}" style="--top:${top}%;--dur:${duration}s;--delay:${delay}s;--scale:${scale};--face:${face};--from:${from};--to:${to};--bob:${bob}s" title="${species.name}" aria-label="${species.name}">
     <span class="aquarium-fish__body">${species.emoji}</span>
+  </span>`;
+}
+
+function critterHtml(item) {
+  const species = speciesById(item.species);
+  if (!species || species.zone !== 'floor') return '';
+  const hash = hashOf(item.id);
+  const left = 6 + (hash % 68);
+  const scale = 0.78 + (hash % 30) / 100;
+  const rightward = hash % 2 === 0;
+  const face = rightward ? -1 : 1;
+  const speeds = { turtle: 30, crab: 17, snail: 46, starfish: 0 };
+  const speed = speeds[species.id] || 30;
+  const travel = species.id === 'snail' ? 26 + (hash % 22) : 34 + (hash % 46);
+  const delay = -(hash % Math.max(1, speed));
+  const staticClass = species.id === 'starfish' ? ' is-static' : '';
+  return `<span class="aquarium-critter aquarium-critter--${species.id}${staticClass}"
+    style="--left:${left}%;--speed:${speed}s;--travel:${travel}px;--face:${face};--scale:${scale};--delay:${delay}s"
+    title="${species.name}" aria-label="${species.name}">
+    ${species.id === 'starfish' ? '<span class="aquarium-critter__star"></span>' : `<span class="aquarium-critter__body">${species.emoji}</span>`}
   </span>`;
 }
 
@@ -166,6 +205,8 @@ export function aquariumCardHtml(state) {
   const currentPearls = pearls();
   const currentLevel = level();
   const fishItems = Object.values(aquarium.fish || {});
+  const waterItems = fishItems.filter((item) => speciesById(item.species)?.zone === 'water');
+  const floorItems = fishItems.filter((item) => speciesById(item.species)?.zone === 'floor');
   const owned = new Set(fishItems.map((item) => item.species));
   const status = effect === 'feed'
     ? 'Yemler suya düşüyor…'
@@ -188,7 +229,7 @@ export function aquariumCardHtml(state) {
         </div>
         <div class="aquarium-stats">
           <span>🐚 <strong>${currentPearls}</strong> inci</span>
-          <span>${fishItems.length} balık</span>
+          <span>${fishItems.length} canlı</span>
         </div>
       </div>
 
@@ -208,13 +249,18 @@ export function aquariumCardHtml(state) {
         <span class="aquarium-tank__plant aquarium-tank__plant--2"></span>
         <span class="aquarium-tank__plant aquarium-tank__plant--3"></span>
         <span class="aquarium-tank__plant aquarium-tank__plant--4"></span>
+        <span class="aquarium-tank__rays" aria-hidden="true"></span>
+        <span class="aquarium-tank__chest" aria-hidden="true"><i></i></span>
+        <span class="aquarium-tank__shell aquarium-tank__shell--1" aria-hidden="true"></span>
+        <span class="aquarium-tank__shell aquarium-tank__shell--2" aria-hidden="true"></span>
+        <span class="aquarium-floor" aria-hidden="true">${floorItems.map(critterHtml).join('')}</span>
         <span class="aquarium-tank__bubble" style="--x:14%;--s:0.8;--d:8s;--delay:-1s"></span>
         <span class="aquarium-tank__bubble" style="--x:31%;--s:1.25;--d:10s;--delay:-5s"></span>
         <span class="aquarium-tank__bubble" style="--x:48%;--s:0.65;--d:7s;--delay:-3s"></span>
         <span class="aquarium-tank__bubble" style="--x:63%;--s:1.1;--d:11s;--delay:-7s"></span>
         <span class="aquarium-tank__bubble" style="--x:78%;--s:0.75;--d:9s;--delay:-2s"></span>
         <span class="aquarium-tank__bubble" style="--x:88%;--s:1.35;--d:12s;--delay:-6s"></span>
-        ${fishItems.map(fishHtml).join('')}
+        ${waterItems.map(fishHtml).join('')}
         ${effect === 'feed' ? `<span class="aquarium-food" aria-hidden="true">${foodParticlesHtml()}</span><span class="aquarium-tank__ripple" aria-hidden="true"></span>` : ''}
         ${effect === 'clean' ? `<span class="aquarium-sparkles" aria-hidden="true">${sparkleParticlesHtml()}</span>` : ''}
       </div>
@@ -237,7 +283,7 @@ export function aquariumCardHtml(state) {
 
       <div class="aquarium-shelf">
         <div class="aquarium-shelf__head">
-          <h3>Balıklar</h3>
+          <h3>Canlılar</h3>
           <span>${currentPearls} inci</span>
         </div>
         <div class="aquarium-species-list">
@@ -250,7 +296,7 @@ export function aquariumCardHtml(state) {
                 ${isOwned || !affordable || busy ? 'disabled' : ''}>
                 <span class="aquarium-species__emoji">${species.emoji}</span>
                 <span class="aquarium-species__name">${species.name}</span>
-                <span class="aquarium-species__cost">${isOwned ? 'suda' : species.cost ? `${species.cost} 🐚` : 'ücretsiz'}</span>
+                <span class="aquarium-species__cost">${isOwned ? (species.zone === 'floor' ? 'zeminde' : 'suda') : species.cost ? `${species.cost} 🐚` : 'ücretsiz'}</span>
               </button>`;
           }).join('')}
         </div>
@@ -265,6 +311,23 @@ export function aquariumCardHtml(state) {
 
       <p class="aquarium-note">Her yem ve temizlik 1 inci kazandırır. İncilerle yeni dostlar ekleyin; ikiniz de aynı akvaryumu görürsünüz.</p>
     </section>`;
+}
+
+async function ensureFloorLife() {
+  if (!aquarium || aquarium.floorSeeded) return;
+  const at = Date.now();
+  const patch = {};
+  for (const id of FLOOR_SEEDS) {
+    if (Object.values(aquarium.fish || {}).some((item) => item.species === id)) continue;
+    patch[`f_seed_${id}`] = { species: id, by: 'seed', at, floor: true };
+  }
+  try {
+    if (Object.keys(patch).length) await patchNode('aquarium/fish', patch);
+    await writeNode('aquarium/floorSeeded', true);
+    await refreshAquarium();
+  } catch {
+    // Bir sonraki açılışta yeniden denenir; mevcut akvaryum bozulmaz.
+  }
 }
 
 export async function refreshAquarium() {
@@ -282,6 +345,7 @@ export async function ensureAquarium() {
       await writeNode('aquarium', freshAquarium());
       await refreshAquarium();
     }
+    await ensureFloorLife();
     return aquarium;
   } catch (error) {
     lastError = error?.message || 'Akvaryum yüklenemedi.';
@@ -436,17 +500,29 @@ export function stopAquariumPolling() {
   clockTimer = null;
 }
 
-/* Dokununca balik urkekce kacar. */
+/* Dokununca balik urkekce kacar, tankta su halkasi olusur. */
 document.addEventListener(
   'pointerdown',
   (event) => {
-    const fish = event.target instanceof Element ? event.target.closest('.aquarium-fish') : null;
-    if (!fish) return;
-    fish.classList.remove('is-scared');
-    void fish.offsetWidth;
-    fish.classList.add('is-scared');
-    clearTimeout(fish._scareTimer);
-    fish._scareTimer = setTimeout(() => fish.classList.remove('is-scared'), 900);
+    if (!(event.target instanceof Element)) return;
+    const fish = event.target.closest('.aquarium-fish');
+    if (fish) {
+      fish.classList.remove('is-scared');
+      void fish.offsetWidth;
+      fish.classList.add('is-scared');
+      clearTimeout(fish._scareTimer);
+      fish._scareTimer = setTimeout(() => fish.classList.remove('is-scared'), 900);
+      return;
+    }
+    const tank = event.target.closest('.aquarium-tank');
+    if (!tank) return;
+    const rect = tank.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'aquarium-tap';
+    ripple.style.left = `${event.clientX - rect.left}px`;
+    ripple.style.top = `${event.clientY - rect.top}px`;
+    tank.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 1100);
   },
   { passive: true },
 );

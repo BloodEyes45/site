@@ -118,7 +118,7 @@ async function main() {
       const payload = {
         title: 'Ders yaklaşıyor',
         body: `${lesson.title} · ${timing}${lesson.place ? ` · ${lesson.place}` : ''}`,
-        url: SITE_URL + '#bugun',
+        url: SITE_URL + `?lesson=${encodeURIComponent(lesson.id)}#bugun`,
         tag: `sema-${now.dateKey}-${lesson.id}`,
       };
 

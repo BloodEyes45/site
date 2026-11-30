@@ -42,6 +42,32 @@ export function seedLessons() {
   }));
 }
 
+// Kullanıcının kendi programı; Sema'nın programından ayrı tutulur.
+const MY_SEED_LESSONS = [
+  // Pazartesi
+  ['1', '13:30', '15:10', 'Tıbbi Biyoloji ve Genetik', 'Derslik 4'],
+  ['1', '15:20', '17:00', 'Sağlıklı Yaşam', 'Derslik 4'],
+  // Salı
+  ['2', '09:00', '10:40', 'Sağlık İşletmelerinde Yönetim', 'Amfi D'],
+  ['2', '10:50', '12:30', 'Temel Bilgi Teknoloji Kullanımı I', 'Derslik 5'],
+  ['2', '13:30', '15:10', 'Mikrobiyoloji II', 'Derslik 4'],
+  // Çarşamba
+  ['3', '10:50', '12:30', 'Hematoloji', 'Derslik 4'],
+  ['3', '13:30', '15:10', 'Hematoloji', 'Derslik 4'],
+  ['3', '15:20', '17:00', 'Tıbbi Laboratuvar ve Organizasyon', 'Derslik 4'],
+];
+
+export function seedMyLessons() {
+  return MY_SEED_LESSONS.map(([day, start, end, title, place], index) => ({
+    id: `my-${index + 1}`,
+    day: Number(day),
+    start,
+    end,
+    title,
+    place,
+  }));
+}
+
 export const NOTE_MOODS = [
   { id: 'love', emoji: '💗', label: 'Kalp' },
   { id: 'smile', emoji: '🌤️', label: 'Gülümseme' },
