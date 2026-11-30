@@ -3237,6 +3237,15 @@ html[data-theme="dark"] .aquarium-species.is-owned {
   line-height: 1.1;
 }
 
+.aquarium-species__star {
+  display: block;
+  width: 21px;
+  height: 21px;
+  background: linear-gradient(160deg, #ffd2c8, #ef8f8f 55%, #c95f74);
+  clip-path: polygon(50% 0%, 61% 36%, 100% 38%, 69% 60%, 80% 100%, 50% 76%, 20% 100%, 31% 60%, 0% 38%, 39% 36%);
+  filter: drop-shadow(0 2px 2px rgba(96, 37, 55, 0.24));
+}
+
 .aquarium-species__name {
   font-size: 8.5px;
   font-weight: 680;
@@ -8402,5 +8411,507 @@ html[data-season="winter"] .home-top {
   .next-reminder,
   .tabbar__item.is-active .icon {
     animation: none !important;
+  }
+}
+
+/* =========================================================
+   Sema 1.8.1 — kış her yerde
+   Kartlar, paneller, sekmeler, düğmeler ve formlar
+   ========================================================= */
+
+html[data-season="winter"]:not([data-theme="dark"]) {
+  --glass: rgba(238, 248, 255, 0.64);
+  --glass-strong: rgba(252, 255, 255, 0.9);
+  --glass-soft: rgba(236, 247, 255, 0.58);
+  --nav-bg: rgba(247, 252, 255, 0.8);
+  --stroke: rgba(255, 255, 255, 0.96);
+  --stroke-soft: rgba(31, 68, 96, 0.11);
+  --field: rgba(252, 255, 255, 0.74);
+  --highlight: rgba(255, 255, 255, 1);
+  --shadow-soft: 0 16px 38px -24px rgba(28, 62, 90, 0.34);
+}
+
+html[data-season="winter"][data-theme="dark"] {
+  --glass: rgba(19, 35, 51, 0.68);
+  --glass-strong: rgba(24, 42, 60, 0.9);
+  --glass-soft: rgba(18, 33, 49, 0.56);
+  --nav-bg: rgba(19, 35, 51, 0.82);
+  --stroke: rgba(198, 228, 255, 0.2);
+  --stroke-soft: rgba(198, 228, 255, 0.11);
+  --field: rgba(198, 228, 255, 0.075);
+  --highlight: rgba(255, 255, 255, 0.18);
+}
+
+/* karlı üst kenar: pseudo'su boş yüzeyler */
+html[data-season="winter"] :is(
+  .note-card,
+  .note-tile,
+  .note-editor,
+  .notes-empty,
+  .notes-search,
+  .aquarium-panel,
+  .us-preview,
+  .map-card,
+  .next-peek,
+  .next-reminder,
+  .quick-action,
+  .release__item,
+  .weather-stat,
+  .hour-item,
+  .week-row,
+  .week-strip,
+  .empty-state,
+  .done-banner,
+  .add-lesson-inline
+) {
+  position: relative;
+  --winter-snow: 7px;
+  border-color: color-mix(in srgb, var(--stroke) 82%, rgba(255, 255, 255, 0.9));
+}
+
+html[data-season="winter"] :is(.weather-stat, .hour-item, .week-row, .week-strip, .notes-search, .day-head__total) {
+  --winter-snow: 4px;
+}
+
+html[data-season="winter"] :is(
+  .note-card,
+  .note-tile,
+  .note-editor,
+  .notes-empty,
+  .notes-search,
+  .aquarium-panel,
+  .us-preview,
+  .map-card,
+  .next-peek,
+  .next-reminder,
+  .quick-action,
+  .release__item,
+  .weather-stat,
+  .hour-item,
+  .week-row,
+  .week-strip,
+  .empty-state,
+  .done-banner,
+  .add-lesson-inline
+)::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 10px;
+  left: 10px;
+  height: var(--winter-snow, 7px);
+  border-radius: 0 0 999px 999px / 0 0 11px 11px;
+  background:
+    radial-gradient(48% 160% at 14% 0%, rgba(255, 255, 255, 0.98), transparent 72%),
+    radial-gradient(40% 150% at 52% 0%, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(44% 160% at 88% 0%, rgba(255, 255, 255, 0.94), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0));
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+html[data-season="winter"][data-theme="dark"] :is(
+  .note-card,
+  .note-tile,
+  .note-editor,
+  .notes-empty,
+  .notes-search,
+  .aquarium-panel,
+  .us-preview,
+  .map-card,
+  .next-peek,
+  .next-reminder,
+  .quick-action,
+  .release__item,
+  .weather-stat,
+  .hour-item,
+  .week-row,
+  .week-strip,
+  .empty-state,
+  .done-banner,
+  .add-lesson-inline
+)::before {
+  opacity: 0.62;
+}
+
+/* ders kartı: alt şerit zaten ::before'da, kar ::after ile */
+html[data-season="winter"] .lesson-card::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 14px;
+  left: 14px;
+  height: 6px;
+  border-radius: 0 0 999px 999px / 0 0 10px 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* iki pseudo'su da dolu olan odak kartı: iç kar çizgisi */
+html[data-season="winter"] .class-focus {
+  border-top-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 7px 12px -10px rgba(255, 255, 255, 0.9),
+    var(--shadow),
+    inset 0 1px 0 var(--highlight);
+}
+
+html[data-season="winter"][data-theme="dark"] .class-focus {
+  border-top-color: rgba(198, 228, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    var(--shadow),
+    inset 0 1px 0 var(--highlight);
+}
+
+/* hero karı biraz daha belirgin */
+html[data-season="winter"] .hero::after {
+  height: 18px;
+  opacity: 0.72;
+}
+
+html[data-theme="dark"] .hero::after {
+  opacity: 0.26;
+}
+
+/* bölüm başlığındaki nokta kışın kar tanesine dönüşür */
+html[data-season="winter"] .section-head h2::before {
+  content: "❄";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-3);
+  font-size: 10px;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+}
+
+html[data-season="winter"][data-theme="dark"] .section-head h2::before {
+  color: #b9e6ff;
+  text-shadow: 0 0 10px rgba(150, 220, 255, 0.45);
+}
+
+/* sekmeler ve üst çubuk */
+html[data-season="winter"] .tabbar {
+  border-color: rgba(255, 255, 255, 0.92);
+  background: var(--nav-bg);
+  box-shadow:
+    0 24px 50px -22px rgba(28, 62, 90, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 3px 0 rgba(255, 255, 255, 0.4);
+}
+
+html[data-season="winter"][data-theme="dark"] .tabbar {
+  border-color: rgba(198, 228, 255, 0.2);
+  box-shadow:
+    0 24px 50px -22px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-season="winter"] .tabbar::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 12px;
+  left: 12px;
+  height: 4px;
+  border-radius: 0 0 999px 999px / 0 0 8px 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+html[data-season="winter"] .tabbar__item.is-active {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(226, 243, 255, 0.48));
+  box-shadow:
+    0 12px 26px -16px rgba(46, 91, 131, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+html[data-season="winter"][data-theme="dark"] .tabbar__item.is-active {
+  background: linear-gradient(145deg, rgba(159, 206, 242, 0.22), rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 12px 26px -16px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-season="winter"] .tabbar__item.is-active::after {
+  background: #dff4ff;
+  box-shadow: 0 0 0 4px rgba(180, 226, 255, 0.25), 0 0 10px rgba(214, 242, 255, 0.9);
+}
+
+/* düğmeler */
+html[data-season="winter"] .primary {
+  background: linear-gradient(135deg, #f6a8b9, var(--accent) 52%, #cd6484);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 16px 32px -15px rgba(176, 82, 110, 0.6);
+}
+
+html[data-season="winter"] .secondary {
+  border-color: rgba(255, 255, 255, 0.86);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), var(--glass-soft));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-season="winter"][data-theme="dark"] .secondary {
+  border-color: rgba(198, 228, 255, 0.22);
+  background: linear-gradient(160deg, rgba(198, 228, 255, 0.11), var(--glass-soft));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html[data-season="winter"] .round-btn,
+html[data-season="winter"] .sheet__close {
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    inset 0 1px 0 var(--highlight);
+}
+
+html[data-season="winter"][data-theme="dark"] .round-btn,
+html[data-season="winter"][data-theme="dark"] .sheet__close {
+  border-color: rgba(198, 228, 255, 0.22);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-season="winter"] .add-lesson-inline {
+  border-color: rgba(255, 255, 255, 0.72);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 55%);
+}
+
+/* formlar */
+html[data-season="winter"] .field input,
+html[data-season="winter"] .field select,
+html[data-season="winter"] .field textarea,
+html[data-season="winter"] textarea,
+html[data-season="winter"] .notes-search input {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), var(--field) 11px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 5px 12px -10px rgba(31, 68, 96, 0.4);
+}
+
+html[data-season="winter"][data-theme="dark"] .field input,
+html[data-season="winter"][data-theme="dark"] .field select,
+html[data-season="winter"][data-theme="dark"] .field textarea,
+html[data-season="winter"][data-theme="dark"] textarea,
+html[data-season="winter"][data-theme="dark"] .notes-search input {
+  border-color: rgba(198, 228, 255, 0.2);
+  background: linear-gradient(180deg, rgba(198, 228, 255, 0.11), var(--field) 11px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html[data-season="winter"] .field input:focus,
+html[data-season="winter"] .field select:focus,
+html[data-season="winter"] .field textarea:focus,
+html[data-season="winter"] textarea:focus {
+  border-color: color-mix(in srgb, var(--accent-2) 46%, #ffffff 40%);
+  box-shadow:
+    0 0 0 3px rgba(126, 164, 224, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* çekmeceler ve not yüzeyleri */
+html[data-season="winter"] .sheet {
+  border-color: rgba(255, 255, 255, 0.9);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent 16%),
+    linear-gradient(155deg, var(--glass-strong), var(--glass));
+}
+
+html[data-season="winter"][data-theme="dark"] .sheet {
+  border-color: rgba(198, 228, 255, 0.2);
+  background:
+    linear-gradient(180deg, rgba(198, 228, 255, 0.09), transparent 16%),
+    linear-gradient(155deg, var(--glass-strong), var(--glass));
+}
+
+html[data-season="winter"] .sheet::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  height: 6px;
+  border-radius: 0 0 999px 999px / 0 0 9px 9px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+html[data-season="winter"][data-theme="dark"] .sheet::before {
+  opacity: 0.28;
+}
+
+html[data-season="winter"] .sheet__grabber {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 4px rgba(180, 218, 245, 0.35);
+}
+
+html[data-season="winter"] .note-editor,
+html[data-season="winter"] .notes-empty,
+html[data-season="winter"] .notes-search {
+  border-color: rgba(255, 255, 255, 0.82);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 14%), var(--glass-soft);
+}
+
+html[data-season="winter"][data-theme="dark"] .note-editor,
+html[data-season="winter"][data-theme="dark"] .notes-empty,
+html[data-season="winter"][data-theme="dark"] .notes-search {
+  border-color: rgba(198, 228, 255, 0.18);
+  background: linear-gradient(180deg, rgba(198, 228, 255, 0.07), transparent 14%), var(--glass-soft);
+}
+
+html[data-season="winter"] .note-card--mine {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 16%),
+    linear-gradient(145deg, rgba(233, 110, 139, 0.1), var(--glass-soft) 70%);
+}
+
+/* akvaryum rafı ve hava parçaları */
+html[data-season="winter"] .aquarium-species,
+html[data-season="winter"] .aquarium-theme {
+  border-color: rgba(255, 255, 255, 0.56);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+html[data-season="winter"][data-theme="dark"] .aquarium-species,
+html[data-season="winter"][data-theme="dark"] .aquarium-theme {
+  border-color: rgba(198, 228, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html[data-season="winter"] .weather-stat,
+html[data-season="winter"] .hour-item,
+html[data-season="winter"] .week-row {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent 40%), var(--glass-soft);
+}
+
+html[data-season="winter"][data-theme="dark"] .weather-stat,
+html[data-season="winter"][data-theme="dark"] .hour-item,
+html[data-season="winter"][data-theme="dark"] .week-row {
+  background: linear-gradient(180deg, rgba(198, 228, 255, 0.07), transparent 40%), var(--glass-soft);
+}
+
+/* bildirim ve hızlı işlem yüzeyleri */
+html[data-season="winter"] .reminder-bar {
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 20px 40px -22px rgba(24, 54, 80, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+
+html[data-season="winter"] .quick-action,
+html[data-season="winter"] .release__item,
+html[data-season="winter"] .next-reminder {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 16%),
+    var(--glass-soft);
+}
+
+html[data-season="winter"][data-theme="dark"] .quick-action,
+html[data-season="winter"][data-theme="dark"] .release__item,
+html[data-season="winter"][data-theme="dark"] .next-reminder {
+  background:
+    linear-gradient(180deg, rgba(198, 228, 255, 0.07), transparent 16%),
+    var(--glass-soft);
+}
+
+/* üst çubuk ve sayfa başlıkları */
+html[data-season="winter"] .today.is-scrolled .home-top {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: var(--glass-strong);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+
+html[data-season="winter"][data-theme="dark"] .today.is-scrolled .home-top {
+  border-color: rgba(198, 228, 255, 0.2);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html[data-season="winter"] .page-head h1 {
+  text-shadow: 0 2px 16px rgba(255, 255, 255, 0.4);
+}
+
+html[data-season="winter"][data-theme="dark"] .page-head h1 {
+  text-shadow: 0 2px 18px rgba(120, 190, 240, 0.16);
+}
+
+html[data-season="winter"] .eyebrow {
+  color: color-mix(in srgb, var(--ink-3) 62%, var(--accent-3));
+}
+
+/* bildirim / çevrimdışı / toast */
+html[data-season="winter"] .offline-pill,
+html[data-season="winter"] .toast,
+html[data-season="winter"] .sync-pill {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: var(--glass-strong);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+html[data-season="winter"][data-theme="dark"] .offline-pill,
+html[data-season="winter"][data-theme="dark"] .toast,
+html[data-season="winter"][data-theme="dark"] .sync-pill {
+  border-color: rgba(198, 228, 255, 0.2);
+  background: var(--glass-strong);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* süzgeç ve gün çipleri */
+html[data-season="winter"] .filter-chip,
+html[data-season="winter"] .notes-chips__item,
+html[data-season="winter"] .day-chip {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+
+html[data-season="winter"] .day-chip.is-selected {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.82), rgba(219, 240, 255, 0.5));
+  box-shadow:
+    0 12px 24px -16px rgba(35, 74, 105, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-season="winter"][data-theme="dark"] .day-chip.is-selected {
+  background: linear-gradient(150deg, rgba(163, 209, 244, 0.24), rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 12px 24px -16px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* küçük ekranlarda kar kenarı daha ince */
+@media (max-width: 390px) {
+  html[data-season="winter"] :is(
+    .note-card,
+    .note-tile,
+    .note-editor,
+    .notes-empty,
+    .aquarium-panel,
+    .us-preview,
+    .next-reminder,
+    .quick-action,
+    .release__item,
+    .empty-state
+  ) {
+    --winter-snow: 5px;
   }
 }

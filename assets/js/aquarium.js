@@ -289,14 +289,23 @@ export function aquariumCardHtml(state) {
         <div class="aquarium-species-list">
           ${SPECIES.map((species) => {
             const isOwned = owned.has(species.id);
+            const repeatable = species.zone === 'floor';
+            const buyable = !isOwned || repeatable;
             const affordable = currentPearls >= species.cost;
+            const costLabel = isOwned
+              ? repeatable
+                ? `+ ${species.cost} 🐚`
+                : 'suda'
+              : species.cost
+                ? `${species.cost} 🐚`
+                : 'ücretsiz';
             return `
               <button class="aquarium-species ${isOwned ? 'is-owned' : ''}"
                 data-action="aquarium-buy" data-species="${species.id}"
-                ${isOwned || !affordable || busy ? 'disabled' : ''}>
-                <span class="aquarium-species__emoji">${species.emoji}</span>
+                ${!buyable || !affordable || busy ? 'disabled' : ''}>
+                <span class="aquarium-species__emoji">${species.id === 'starfish' ? '<span class="aquarium-species__star" aria-hidden="true"></span>' : species.emoji}</span>
                 <span class="aquarium-species__name">${species.name}</span>
-                <span class="aquarium-species__cost">${isOwned ? (species.zone === 'floor' ? 'zeminde' : 'suda') : species.cost ? `${species.cost} 🐚` : 'ücretsiz'}</span>
+                <span class="aquarium-species__cost">${costLabel}</span>
               </button>`;
           }).join('')}
         </div>
@@ -422,7 +431,8 @@ export async function buyFish(speciesId, state) {
   try {
     await refreshAquarium();
     if (!aquarium) return { ok: false, error: 'Akvaryum henüz hazır değil.' };
-    if (Object.values(aquarium.fish || {}).some((item) => item.species === species.id)) {
+    const alreadyOwned = Object.values(aquarium.fish || {}).some((item) => item.species === species.id);
+    if (alreadyOwned && species.zone !== 'floor') {
       return { ok: false, error: 'Bu balık zaten akvaryumda.' };
     }
     if (pearls() < species.cost) {
